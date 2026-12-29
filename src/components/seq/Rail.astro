@@ -21,7 +21,7 @@ const items = Astro.props.headings.filter((h) => h.depth === 2);
   a:hover { opacity: 1; }
   a[aria-current] { opacity: 1; color: var(--white); translate: 0.35rem 0; }
   /* No room beside the text: the heading itself shows where you are. */
-  @media (max-width: 62rem), (max-aspect-ratio: 1/1) {
+  @media (max-width: 63.99rem), (max-aspect-ratio: 1/1) {
     .rail { display: none; }
     :global(.prose h2) { position: relative; }
     :global(.prose h2)::before { content: ''; position: absolute; left: -0.8rem; top: 0.12em; bottom: 0.06em; width: 2px; background: var(--turquoise); transform: scaleY(0); transform-origin: top; transition: transform var(--t-ui) var(--ease-settle); }

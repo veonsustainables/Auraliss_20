@@ -157,9 +157,11 @@ export function eyes(el: HTMLElement) {
 
 /** Application, "What it can become": the sheet of paper unfolds, row by row. */
 export function unfold(el: HTMLElement) {
+  // On a phone it only tips a little, so that the words can be read all the way.
+  const steep = onPhone() ? 26 : 96;
   each(el, rowsOf(el), (r, k, i) => {
     const open = settle(k * 0.9);
-    r.style.transform = k >= 1 ? '' : `rotateX(${((i % 2 ? 1 : -1) * (1 - open) * 96).toFixed(2)}deg)`;
+    r.style.transform = k >= 1 ? '' : `rotateX(${((i % 2 ? 1 : -1) * (1 - open) * steep).toFixed(2)}deg)`;
     r.style.opacity = k >= 1 ? '' : Math.min(1, open * 1.5).toFixed(3);
   });
 }
@@ -185,7 +187,7 @@ export function sorted(el: HTMLElement) {
     const f = p * moves.length, s = Math.min(moves.length - 1, Math.floor(f)), k = f - s, go = soft(part(k, 0.3, 0.7)), out = Math.min(1, part(k, 0.05, 0.32), 1 - part(k, 0.68, 0.95));
     rows.forEach((r, i) => {
       const y = mix(places[s]![i]!, places[s + 1]![i]!, go) - places.at(-1)![i]!, mine = moves[s] === i;
-      r.style.transform = p >= 1 ? '' : `translate(${(mine ? out * (small ? 16 : 7) : 0).toFixed(2)}%, ${y.toFixed(1)}px)`;
+      r.style.transform = p >= 1 ? '' : `translate(${(mine ? out * (small ? 5 : 7) : 0).toFixed(2)}%, ${y.toFixed(1)}px)`;
       // The one that moves is lifted out of the list, so no two lines are ever on top of each other.
       r.style.opacity = p >= 1 ? '' : mine ? (1 - out).toFixed(3) : i < (moves[s] ?? 0) ? '' : '0.45';
     });
@@ -235,7 +237,7 @@ export function carriage(el: HTMLElement) {
   const rows = [...el.children].map((li) => li.firstElementChild as HTMLElement), clicks = onPhone() ? 9 : 18;
   each(el, rows, (r, k) => {
     const at = k >= 1 ? 1 : Math.floor(part(k, 0, 0.92) * clicks) / clicks;
-    r.style.translate = at >= 1 ? '' : `${((1 - at) * 62).toFixed(2)}% 0`;
+    r.style.translate = at >= 1 ? '' : `${((1 - at) * (onPhone() ? 5 : 62)).toFixed(2)}% 0`;
     r.style.opacity = at >= 1 ? '' : mix(0.2, 1, at).toFixed(3);
   }, { from: 'top 96%', to: 'bottom 78%' });
 }

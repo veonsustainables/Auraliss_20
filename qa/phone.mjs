@@ -44,7 +44,7 @@ function look() {
     else if (px < 15.95 && text.length > 45 && !e.closest('.seq__note, .note, small, figcaption')) small[key] = 1;
     for (const r of boxes) { const f = cut(e, r); if (f.bottom - f.top < 2 || f.right - f.left < 2) continue; if (!e.closest('[data-header]')) words++; if (f.right > W + 1 || f.left < -1 || f.right < r.right - 3 || f.left > r.left + 3) wide[`"${text.slice(0, 38)}" from ${Math.round(r.left)} to ${Math.round(r.right)}`] = 1; }
   }
-  const picture = [...document.querySelectorAll('main svg, main .mark, main .card, main canvas, footer .switch')].some((e) => { const r = e.getBoundingClientRect(); return r.height > 30 && r.bottom > 90 && r.top < H - 30 && shown(e) > 0.2; });
+  const picture = [...document.querySelectorAll('main svg, main .mark, main .card, main canvas, main [role="img"], footer .switch')].some((e) => { const r = e.getBoundingClientRect(); return r.height > 30 && r.bottom > 90 && r.top < H - 30 && shown(e) > 0.2; });
   return { small: Object.keys(small), wide: Object.keys(wide), blank: words === 0 && !picture };
 }
 /** Everything that can be tapped, over the whole page. */

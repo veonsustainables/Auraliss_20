@@ -19,17 +19,17 @@ const f = contact.fields;
         <p class="result" role="status" tabindex="-1" data-result></p>
         <div class="field" data-field>
           <label for="name">{f.name.label}</label>
-          <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error" data-error={f.name.error} />
+          <input id="name" name="name" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" required aria-describedby="name-error" data-error={f.name.error} />
           <p class="error" id="name-error"></p>
         </div>
         <div class="field" data-field>
           <label for="email">{f.email.label}</label>
-          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="email-error" data-error={f.email.error} />
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" enterkeyhint="next" spellcheck="false" required aria-describedby="email-error" data-error={f.email.error} />
           <p class="error" id="email-error"></p>
         </div>
         <div class="field" data-field>
           <label for="company">{f.company.label} <span>({f.company.optional})</span></label>
-          <input id="company" name="company" type="text" autocomplete="organization" />
+          <input id="company" name="company" type="text" autocomplete="organization" autocapitalize="words" enterkeyhint="next" />
         </div>
         <div class="field" data-field>
           <label for="topic">{f.topic.label}</label>
@@ -37,7 +37,7 @@ const f = contact.fields;
         </div>
         <div class="field wide" data-field>
           <label for="message">{f.message.label}</label>
-          <textarea id="message" name="message" rows="4" required aria-describedby="message-error" data-error={f.message.error}></textarea>
+          <textarea id="message" name="message" rows="4" autocapitalize="sentences" required aria-describedby="message-error" data-error={f.message.error}></textarea>
           <p class="error" id="message-error"></p>
         </div>
         <button class="button" type="submit">{contact.send}</button>
@@ -76,12 +76,17 @@ const f = contact.fields;
   .field[data-invalid] :is(input, textarea) { box-shadow: inset 0 0 0 2px var(--white); }
   form .button { justify-self: start; }
   @media (max-width: 63.99rem) {
-    .contact { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .side { position: static; height: auto; grid-template-rows: auto; padding-bottom: 0; }
-    h1 { font-size: min(12vw, 8svh); }
+    .contact { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
+    .side { position: static; height: auto; grid-template-rows: auto; gap: var(--s3); padding-bottom: 0; padding-top: calc(var(--header-h) + 2.5rem); }
+    h1 { font-size: clamp(2.6rem, 11.6vw, 4.75rem); }
+    .summary { max-width: 36rem; }
     .desk { padding-top: var(--s4); }
-    form { grid-template-columns: minmax(0, 1fr); padding: var(--s4); }
+    /* Every field and the button are as wide as the form. 16 px and more, so that a phone does not zoom in on them. */
+    form { grid-template-columns: minmax(0, 1fr); padding: 1.25rem; gap: 1.35rem; }
     .notice, .result, .wide, form .button { grid-column: 1; }
-    dl { grid-template-columns: minmax(0, 1fr); }
+    input, select, textarea { min-height: 3.25rem; font-size: 1.0625rem; }
+    textarea { min-height: 9rem; }
+    form .button { width: 100%; justify-content: center; }
+    dl { grid-template-columns: minmax(0, 1fr); gap: var(--s3); font-size: 1rem; }
   }
 </style>

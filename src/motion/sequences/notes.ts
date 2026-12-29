@@ -35,8 +35,14 @@ export function years(el: HTMLElement) {
 }
 
 export function deck(el: HTMLElement) {
-  const cards = all(el, 'li'), middle = (cards.length - 1) / 2, small = onPhone(), step = small ? 9 : 14;
+  const cards = all(el, 'li'), middle = (cards.length - 1) / 2, small = onPhone(), step = 14;
   atEnd(() => cards.forEach((c) => { c.style.transform = ''; }));
+  // On a phone the pile opens downwards: every card slides from the one above it to its own place.
+  if (small) {
+    const real = cards.filter((c) => !c.classList.contains('spare'));
+    scrub(el, (p) => real.forEach((c, i) => { const out = settle(part(p, i * 0.12, 0.5 + i * 0.16)), k = cards.indexOf(c) - middle; c.style.transform = out >= 1 ? '' : `translateY(${(-(1 - out) * i * 86).toFixed(1)}%) rotate(${(k * mix(3, 0.9, out)).toFixed(2)}deg)`; }));
+    return;
+  }
   scrub(el, (p) => cards.forEach((c, i) => {
     const k = i - middle, out = settle(part(p, 0.08 + (cards.length - i) * 0.05, 0.6 + (cards.length - i) * 0.05)), lift = Math.sin(Math.PI * part(p, 0.1 + i * 0.05, 0.6 + i * 0.05));
     c.style.transform = `translateY(${(mix(60, 0, soft(part(p, 0, 0.15))) - lift * 14).toFixed(1)}px) rotate(${mix(k * 1.2, k * step, out).toFixed(2)}deg)`;

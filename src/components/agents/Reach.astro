@@ -50,6 +50,7 @@ const y = (i: number) => (i + 1) * 100 - 8;
   .who { position: absolute; top: 50%; translate: 0 -50%; z-index: 1; width: 9.5%; text-align: center; padding: 0.6em 0; border-radius: 0.25rem 1.1rem 0.25rem 1.1rem; background: var(--black); color: var(--white); font-size: clamp(1rem, 0.7rem + 0.8vw, 1.5rem); }
   .who--a { left: 0; } .who--z { right: 0; }
   @media (max-width: 63.99rem) {
+    li p { font-size: 1.0625rem; line-height: 1.35; }
     .head { display: grid; gap: var(--s3); }
     .board { height: auto; }
     svg, .who { display: none; }

@@ -11,7 +11,7 @@ const { posts } = Astro.props, cards = [null, ...posts.slice(0, 3), null], middl
 <section class="seq seq--pass deck" data-scene="silk" data-air='{"auraX":0,"power":0.3}' data-seq="deck">
   <div class="seq__hold">
     <h2>{blog.deck.title}</h2>
-    <ul>
+    <ul data-picture>
       {cards.map((p, i) => (
         <li style={`--i:${i - middle}`} class:list={[{ spare: !p }]}>
           {p ? <a href={link(`/blog/${p.id}`)}><i class="mark" aria-hidden="true"></i><h3>{p.data.title}</h3><p>{p.data.summary}</p></a> : <div aria-hidden="true"><i class="mark"></i><p>{blog.deck.spare}</p></div>}
@@ -34,5 +34,14 @@ const { posts } = Astro.props, cards = [null, ...posts.slice(0, 3), null], middl
   h3 { font-size: clamp(1.2rem, 1.5vw, 1.9rem); line-height: 1.12; }
   li p { font-size: var(--size-small); line-height: 1.4; color: var(--text-soft); }
   .spare .mark { background: none; box-shadow: inset 0 0 0 1px var(--line-strong); }
-  @media (max-width: 63.99rem) { ul { --w: min(50vw, 34svh); } li { transform: rotate(calc(var(--i) * 9deg)); transform-origin: 50% 230%; } li > * { padding: 1rem; } .spare { visibility: hidden; } h3 { font-size: 1.15rem; } }
+  @media (max-width: 63.99rem) {
+    /* A hand of cards would hide its own words on a phone. The pile opens downwards instead, and every card can be read. */
+    .seq__hold.seq__hold.seq__hold { justify-items: stretch; }
+    ul { width: 100%; height: auto; margin: 0; display: grid; gap: 1rem; }
+    li { position: relative; inset: auto; transform: rotate(calc(var(--i) * 0.9deg)); transform-origin: 50% 50%; }
+    li > * { gap: 1.75rem; height: auto; min-height: 11.5rem; padding: 1.4rem; }
+    .spare { display: none; }
+    h3 { font-size: var(--size-heading); }
+    li p { margin-top: 0.4rem; }
+  }
 </style>

@@ -51,9 +51,12 @@ const loops = [
   .question h2 { font-size: clamp(2rem, 1rem + 4vw, 6.5rem); line-height: 1.02; max-width: 12ch; }
   .papers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5); align-items: end; }
   @media (max-width: 63.99rem) {
+    .open { min-height: 78svh; gap: var(--s4); padding-bottom: var(--s6); }
     .open .lead { justify-self: start; }
-    .question, .question:nth-of-type(odd), .papers { grid-template-columns: minmax(0, 1fr); min-height: 48svh; }
+    .question, .question:nth-of-type(odd), .papers { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+    .question, .question:nth-of-type(odd) { min-height: 0; padding: var(--s6) var(--gutter); }
     .question:nth-of-type(odd) .asked { order: 0; }
+    .question h2 { font-size: clamp(2.1rem, 9vw, 3.5rem); line-height: 1.06; }
     .asked { padding: 1.6rem 0; margin: -1rem 0; }
     .asked svg { inset: 0 -0.9rem; width: calc(100% + 1.8rem); height: 100%; }
   }

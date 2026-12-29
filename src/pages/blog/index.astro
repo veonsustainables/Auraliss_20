@@ -56,5 +56,11 @@ const [latest, ...rest] = posts;
   .list h3 { font-size: var(--size-title); line-height: 1.05; }
   .list p { color: var(--text-soft); line-height: 1.5; }
   @media (hover: hover) { .list a:hover { padding-left: var(--s4); color: var(--turquoise-50); } }
-  @media (max-width: 63.99rem) { .open .lead, .latest .lead { justify-self: start; } .list a { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 63.99rem) {
+    .open { min-height: 72svh; gap: var(--s4); padding-bottom: var(--s6); }
+    .open .lead, .latest .lead { justify-self: start; max-width: 36rem; }
+    .latest h2 { font-size: clamp(2.75rem, 12vw, 5rem); line-height: 1.02; }
+    .list { gap: var(--s4); }
+    .list a { grid-template-columns: minmax(0, 1fr); padding: var(--s4) 0; }
+  }
 </style>

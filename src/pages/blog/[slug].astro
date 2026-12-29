@@ -46,5 +46,11 @@ const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UT
   /* The corner of the page lifts. Under it is the dark of the next one. */
   .corner { position: absolute; right: 0; bottom: 0; width: calc(var(--peel, 1) * min(17rem, 34vw)); aspect-ratio: 1; pointer-events: none; background: linear-gradient(135deg, rgb(0 0 0 / 0.16), var(--turquoise-25) 12%, var(--white) 30%, var(--turquoise-50) 49.6%, var(--black) 50.4%); clip-path: polygon(0 100%, 8% 8%, 100% 0, 100% 100%); filter: drop-shadow(-0.8rem -0.8rem 1.2rem rgb(0 0 0 / 0.18)); }
   .next h2 { font-size: clamp(2.25rem, 1rem + 5vw, 7.5rem); line-height: 1; max-width: 14ch; }
-  @media (max-width: 63.99rem) { .prose { margin-right: auto; } article { gap: var(--s6); } }
+  @media (max-width: 63.99rem) {
+    article { gap: var(--s5); padding: calc(var(--header-h) + var(--s5)) var(--gutter) var(--s7); }
+    header { gap: var(--s3); }
+    .prose { grid-row: auto; margin: 0; width: 100%; line-height: 1.6; }
+    .prose :global(h2) { margin-top: var(--s4); }
+    .next h2 { font-size: clamp(2.25rem, 10vw, 4rem); line-height: 1.05; }
+  }
 </style>

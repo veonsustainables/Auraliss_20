@@ -272,13 +272,14 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
-    const open = document.querySelector<HTMLElement>('[data-drop][data-open]');
+    // On a phone it closes the whole menu, whatever is open in it.
+    const open = wide.matches ? document.querySelector<HTMLElement>('[data-drop][data-open]') : null;
     if (open) {
       if (open.contains(document.activeElement)) open.querySelector<HTMLElement>('[data-drop-button]')?.focus();
       setDrop(open, false, true);
     } else if (menuOpen()) {
       setMenu(false);
-      document.querySelector<HTMLElement>('[data-menu-button]')?.focus();
+      document.querySelector<HTMLElement>('[data-menu-button]')?.focus({ preventScroll: true });
     }
   });
 

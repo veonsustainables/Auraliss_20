@@ -27,8 +27,9 @@ export function reveal() {
   });
   gsap.utils.toArray<HTMLElement>('[data-rise]').forEach((el) => {
     const group = el.dataset.rise === 'children', targets = group ? [...el.children] : el;
+    // The waits belong to the opening of a page. On a phone, what is reached by scrolling is there at once.
     if (group) gsap.set(el, { opacity: 1 });
-    gsap.fromTo(targets, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: time.reveal, ease: ease.settle, stagger: 0.1, delay: group ? 0 : Number(el.dataset.rise || 0.12), scrollTrigger: start(el), clearProps: 'transform' });
+    gsap.fromTo(targets, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: time.reveal, ease: ease.settle, stagger: 0.1, delay: group || (matchMedia(phone).matches && el.getBoundingClientRect().top + scrollY > innerHeight) ? 0 : Number(el.dataset.rise || 0.12), scrollTrigger: start(el), clearProps: 'transform' });
   });
   gsap.matchMedia().add(`not all and ${phone}`, () => {
     gsap.utils.toArray<HTMLElement>('[data-depth]').forEach((el) => {

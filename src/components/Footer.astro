@@ -76,7 +76,8 @@ const rest = nav.filter((item) => !item.children);
     /* Long names need the whole line. */
     .columns > :is(:first-child, :last-child) ul { grid-template-columns: minmax(0, 1fr); }
     .placeholder { padding: 0.35rem 0; }
-    .switch { min-height: 3rem; }
+    /* The lists of some pages have a sign with the same name, and its frame would lie around the words. */
+    .switch { min-height: 3rem; box-shadow: none; }
   }
 </style>
 

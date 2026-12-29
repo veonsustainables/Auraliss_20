@@ -83,6 +83,8 @@ const w = zyren.walk, at = walkWay.points, options = [w.side[0]!, w.chosen, w.si
     .options li { left: calc(var(--x) - 8.6%); padding: 0.55em 1em; }
     .branch { transform: translateX(-86px); }
   }
+  /* A phone held sideways: little height, so everything moves closer together. */
+  @media (max-width: 63.99rem) and (max-height: 30rem) { .dots { top: calc(var(--header-h) + 0.6rem); } .now { top: calc(var(--header-h) + 1.4rem); } .options li { padding: 0.2em 1em; } }
   @media (max-width: 63.99rem) {
     /* Without motion the six steps stand below each other. */
     :global(html[data-motion='reduce']) .room .seq__hold.seq__hold.seq__hold, :global(html:not(.js)) .room .seq__hold.seq__hold.seq__hold { position: relative; height: auto; padding: var(--s4) 0 0; overflow: visible; }

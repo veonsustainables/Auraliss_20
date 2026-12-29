@@ -18,5 +18,7 @@ import { pages } from '../data/pages';
   .lost { min-height: 100svh; padding: calc(var(--header-h) + var(--s5)) var(--gutter) 10svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: var(--s5); }
   .words { display: grid; gap: var(--s4); justify-items: start; }
   h1 { max-width: 8ch; }
-  @media (max-width: 63.99rem) { .lost { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 63.99rem) {
+    .lost { grid-template-columns: minmax(0, 1fr); padding-bottom: var(--s6); }
+  }
 </style>
