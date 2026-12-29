@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Rows from '../../components/Rows.astro';
 import Closing from '../../components/Closing.astro';
 import Alert from '../../components/factory/Alert.astro';
+import Chapters from '../../components/factory/Chapters.astro';
 import Journey from '../../components/factory/Journey.astro';
 import Signatures from '../../components/factory/Signatures.astro';
 import Views from '../../components/factory/Views.astro';
@@ -13,9 +14,9 @@ import { pages } from '../../data/pages';
 
 <Base title={pages.automation.title} description={pages.automation.summary} page="automation" draft="src/data/factory.ts and src/data/pages.ts">
   <!-- From machine to dashboard, in one shot. The words scroll, the picture follows them. The system reads data. It never controls or replaces the machine. -->
-  <section class="shot shot--close" data-scene="hall">
-    <div class="shot__view"><div class="shot__hold" data-hold><Journey /></div></div>
-    <div class="shot__text" data-steps>
+  <section class="shot shot--close opening" data-scene="hall">
+    <div class="shot__view loose"><div class="shot__hold loose" data-hold><Journey /><Chapters /></div></div>
+    <div class="shot__text loose" data-steps>
       <div data-cue="{}">
         <h1 class="huge" data-reveal data-quiet>{pages.automation.headline}</h1>
         <p class="lead" data-rise="0.4">{pages.automation.summary}</p>
@@ -65,11 +66,13 @@ import { pages } from '../../data/pages';
   .steps h3 { font-size: var(--size-heading); margin-top: var(--s3); }
   .steps p { color: var(--text-soft); line-height: 1.5; }
   @media (max-width: 63.99rem) {
-    .shot__hold { padding: calc(var(--header-h) + 2svh) 0 0; margin: 0 calc(var(--gutter) * -0.5); }
-    .shot__hold > :global(.journey) { height: 42svh; }
-    .shot h1 { max-width: 11ch; font-size: min(11.4vw, 5.8svh); }
-    .project { padding: 0 0 0 4rem; }
+    .opening { padding-top: calc(var(--header-h) + 2.5rem); }
+    .shot h1 { max-width: 11ch; font-size: clamp(2.6rem, 11.6vw, 5rem); }
+    /* Every step has its picture right below its words. */
+    .step:nth-child(2) { order: 1; } .step:nth-child(3) { order: 3; } .step:nth-child(4) { order: 5; } .step:nth-child(5) { order: 7; } .step:nth-child(6) { order: 9; }
+    .project { padding: 0 0 0 4rem; margin-top: var(--s5); }
     .prints i { left: calc(1rem + var(--s) * 0.5rem); top: calc(var(--k) * 98%); rotate: 180deg; }
     .steps { grid-template-columns: 1fr; }
+    .steps h3 { margin-top: 0; }
   }
 </style>

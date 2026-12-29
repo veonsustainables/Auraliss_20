@@ -11,9 +11,9 @@ import { electrical } from '../../data/services';
 
 <Base title={pages.electrical.title} description={pages.electrical.summary} page="electrical" draft="src/data/pages.ts and src/data/services.ts">
   <!-- One cabinet, in one shot: its drawing, its panel, its gauges. -->
-  <section class="shot shot--close" data-scene="studio">
-    <div class="shot__view"><div class="shot__hold" data-hold><Cabinet /></div></div>
-    <div class="shot__text" data-steps>
+  <section class="shot shot--close opening" data-scene="studio">
+    <div class="shot__view loose"><div class="shot__hold loose" data-hold><Cabinet /></div></div>
+    <div class="shot__text loose" data-steps>
       <div data-cue="{}">
         <h1 class="long" data-reveal data-quiet>{pages.electrical.headline}</h1>
         <p class="lead" data-rise="0.4">{pages.electrical.summary}</p>
@@ -36,5 +36,11 @@ import { electrical } from '../../data/services';
 <style>
   .step .lead { max-width: 25rem; }
   .long { font-size: min(calc(var(--size-hero) * 0.72), 12svh); line-height: 1; letter-spacing: -0.04em; }
-  @media (max-width: 63.99rem) { .long { font-size: min(11.2vw, 6svh); } }
+  @media (max-width: 63.99rem) {
+    .long { font-size: clamp(2.6rem, 11.6vw, 4.75rem); }
+    .opening { padding-top: calc(var(--header-h) + 2.5rem); }
+    .step .lead { max-width: 36rem; }
+    /* Each of the three has its picture right below its words. */
+    .step:nth-child(2) { order: 1; } .step:nth-child(3) { order: 3; } .step:nth-child(4) { order: 5; }
+  }
 </style>

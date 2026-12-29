@@ -53,6 +53,10 @@ export const walkWay = {
 const walk = (second: number) => second / walkWay.ends;
 
 export const moments = {
+  /** Only on phones: there Zyren stands between the alert and the three choices. */
+  automation: {
+    alert: { zyren: { does: 'Opens her hand to the three choices', keys: [{ at: 0, yaw: -10, look: [0, 0], pose: 'rest', face: 'focused' }, { at: 0.5, yaw: -16, look: [-0.1, -0.5], pose: 'show', face: 'pleased' }, { at: 1, yaw: -8, look: [0, 0], face: 'proud' }] } },
+  },
   home: {
     about: { zyren: { does: 'Uncrosses her arms and opens her hand to the words', keys: [{ at: 0, yaw: -34, look: [-0.4, 0], pose: 'cross', face: 'smirk' }, { at: 0.48, yaw: -22, pose: 'show', face: 'pleased', look: [-0.2, 0] }, { at: 1, yaw: -10, face: 'proud', look: [0, 0] }] } },
     automation: { ayam: { does: 'Turns from the machine to the words', outfit: 'hat', keys: [{ at: 0, yaw: -56, look: [-0.7, 0.2], face: 'focused' }, { at: 0.3, look: [-0.5, -0.2] }, { at: 0.6, yaw: 24, look: [0.4, 0.1], face: 'happy' }, { at: 1, yaw: 32, face: 'proud' }] } },

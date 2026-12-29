@@ -19,14 +19,14 @@ const rows = [[0, 34, 38, 100], [0, 62, 70, 100], [8, 46, 52, 88], [0, 100]];
       {!short && (
         <div class="two">
           <div class="box"><p>{d.load}</p><svg class="gauge" viewBox="0 0 120 70"><path class="g-back" d="M14 62A46 46 0 0 1 106 62"></path><path class="g-on" pathLength="100" data-live="arc" data-seed="2" style="stroke-dasharray:58 100" d="M14 62A46 46 0 0 1 106 62"></path><path class="g-pin" data-live="needle" data-seed="2" style="transform:rotate(14deg)" d="M60 62V24"></path></svg></div>
-          <div class="box"><p>{d.output}</p><svg viewBox="0 0 300 100" preserveAspectRatio="none"><path class="d-fill" data-live="busy" data-fill d={plot('busy', 0, { fill: true, n: 46 })}></path><path class="d-line" data-live="busy" d={plot('busy', 0, { n: 46 })}></path></svg></div>
+          <div class="box"><p>{d.output}</p><svg viewBox="0 0 300 100" preserveAspectRatio="none"><path class="d-fill" data-live="busy" data-phase="1" data-fill d={plot('busy', 0, { fill: true, n: 46 })}></path><path class="d-line" data-live="busy" data-phase="1" d={plot('busy', 0, { n: 46 })}></path></svg></div>
         </div>
       )}
     </Fragment>
   )}
   {view === 1 && (
     <Fragment>
-      <div class="box box--tall"><p>{d.power}</p><svg viewBox="0 0 300 100" preserveAspectRatio="none"><path class="d-fill" data-live="calm" data-fill d={plot('calm', 4, { fill: true, n: 46 })}></path><path class="d-line" data-live="calm" d={plot('calm', 4, { n: 46 })}></path><path class="d-line d-line--white" data-live="creep" d={plot('creep', 2, { n: 46 })}></path></svg></div>
+      <div class="box box--tall"><p>{d.power}</p><svg viewBox="0 0 300 100" preserveAspectRatio="none"><path class="d-fill" data-live="calm" data-phase="1" data-fill d={plot('calm', 4, { fill: true, n: 46 })}></path><path class="d-line" data-live="calm" data-phase="1" d={plot('calm', 4, { n: 46 })}></path><path class="d-line d-line--white" data-live="creep" data-phase="1" d={plot('creep', 2, { n: 46 })}></path></svg></div>
       <div class="box"><p>{d.share}</p><div class="bars">{d.machines.map((m, i) => <span><u><i data-live="bar" data-seed={i} style={`--h:${bar(i, 3).toFixed(2)}`}></i></u>{m}</span>)}</div></div>
     </Fragment>
   )}

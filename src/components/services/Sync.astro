@@ -8,7 +8,7 @@ const s = application.sync;
 <section class="seq seq--pass sync" data-scene="silk" data-seq="sync">
   <div class="seq__hold">
     <div class="head"><h2>{s.title}</h2><p class="lead">{s.text}</p></div>
-    <div class="table">
+    <div class="table" data-picture>
       <div class="handy"><h3>{s.phone}</h3><ul>{s.items.map((item) => <li data-done><b></b><span>{item}</span></li>)}</ul></div>
       <div class="desk"><header><h3>{s.desk}</h3><i class="bar"><b></b></i></header><ul>{s.items.map((item) => <li data-done><span>{item}</span><em><b>{s.open}</b><b>{s.done}</b></em></li>)}</ul></div>
       <i class="spark" aria-hidden="true"></i>
@@ -45,13 +45,16 @@ const s = application.sync;
   [data-done] em { transform: rotateX(180deg); }
   .spark { position: absolute; left: 0; top: 0; width: 1.1rem; height: 1.1rem; margin: -0.55rem; border-radius: 0.1rem 0.45rem 0.1rem 0.45rem; background: var(--white); box-shadow: 0 0 1.6rem 0.5rem var(--turquoise); opacity: 0; }
   @media (max-width: 63.99rem) {
-    .seq__hold { gap: 2.5svh; }
-    .head .lead { font-size: var(--size-body); }
-    .table { height: auto; grid-template-columns: minmax(0, 1fr); gap: 2.5svh; }
-    .handy { justify-self: start; width: 66%; height: auto; padding: 1rem 0.8rem; border-radius: 1.3rem; gap: 0.6rem; }
-    .handy ul { gap: 0.4rem; } .handy li { min-height: 4svh; }
-    .desk { height: auto; padding: 1rem; gap: 0.6rem; } .desk li { min-height: 4.6svh; }
-    em { height: 1.6rem; width: 4.4rem; }
+    .seq__hold { gap: var(--s4); }
+    .head { display: grid; gap: var(--s3); }
+    /* The phone above, the desk below it, both as wide as the page allows. */
+    .table { height: auto; grid-template-columns: minmax(0, 1fr); gap: 2rem; margin-top: var(--s2); }
+    .handy { justify-self: center; width: min(100% - 10px, 18rem); height: auto; padding: 1.4rem 1rem; }
+    .handy li { min-height: 2.9rem; font-size: 1rem; }
+    .desk { height: auto; padding: 1.25rem 1.1rem 0.5rem; gap: 0.75rem; } .desk li { min-height: 3.25rem; }
+    header h3 { white-space: nowrap; } .bar { flex-basis: 7rem; }
   }
-  :global(html[data-motion='reduce']) .table, :global(html:not(.js)) .table { height: auto; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.5fr); }
+  @media (min-width: 64rem) {
+    :global(html[data-motion='reduce']) .table, :global(html:not(.js)) .table { height: auto; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.5fr); }
+  }
 </style>

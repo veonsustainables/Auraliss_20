@@ -1,18 +1,28 @@
 ---
 /** Automation as a Service: phone and laptop turn in space, and the scroll leafs through the four views. */
 import '../../styles/sequences.css';
+import App from './App.astro';
 import Device from './Device.astro';
 import { dashboards as d } from '../../data/factory';
 ---
 
 <section class="seq seq--turns views" style="--room: 34svh" data-scene="studio" data-air='{"auraX":0.35,"floor":0}' data-seq="views">
   <div class="seq__hold">
-    <div class="words">
+    <div class="words only-wide">
       <h2>{d.title}</h2>
       <ol>{d.views.map((v, i) => <li data-active={i === 0 ? '' : undefined}><h3>{v.name}</h3><p>{v.text}</p></li>)}</ol>
       <p class="seq__note">{d.demo}</p>
     </div>
-    <div class="space"><div class="table"><Device kind="laptop" class="web" view={0} /><Device kind="phone" class="app" view={0} /></div></div>
+    <div class="space only-wide"><div class="table"><Device kind="laptop" class="web" view={0} /><Device kind="phone" class="app" view={0} /></div></div>
+    <!-- Phones: a finger chooses the view. src/motion/pages/automation.ts answers. -->
+    <div class="pick only-phone" data-pick data-seq="picked">
+      <h2>{d.title}</h2>
+      <div class="tabs" role="tablist" aria-label={d.title}>{d.views.map((v, i) => <button type="button" role="tab" id={`view-tab-${i}`} aria-controls="view-panel" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? undefined : -1} data-pick-tab={i}>{v.name}</button>)}</div>
+      <div class="panel" id="view-panel" role="tabpanel" aria-labelledby="view-tab-0">
+        <div class="texts">{d.views.map((v, i) => <p data-pick-text={i} data-active={i === 0 ? '' : undefined}>{v.text}</p>)}</div>
+        <div class="panes">{d.views.map((_, i) => <App view={i} active={i === 0} class="pane" />)}</div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -30,10 +40,18 @@ import { dashboards as d } from '../../data/factory';
   .web { width: 90%; }
   .app { position: absolute !important; right: 0; bottom: -4%; width: 23%; transform: translateZ(5rem); }
   @media (max-width: 63.99rem) {
-    .seq__hold { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
-    .space { order: -1; }
-    .words { gap: var(--s3); }
-    ol { grid-template-areas: 'one'; } li { grid-area: one; opacity: 0; }
-    :global(html[data-motion='reduce']) ol { grid-template-areas: none; } :global(html[data-motion='reduce']) li { grid-area: auto; opacity: 1; }
+    .pick { display: grid; gap: var(--s4); }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .tabs button { min-height: 3.25rem; border-radius: 0.2rem 1rem 0.2rem 1rem; box-shadow: inset 0 0 0 1px var(--line-strong); background: rgb(0 0 0 / 0.45); color: var(--white); font-size: 1.0625rem; transition: background-color var(--t-react), color var(--t-react); }
+    .tabs [aria-selected='true'] { background: var(--turquoise); color: var(--black); font-weight: var(--weight-strong); }
+    .panel { display: grid; gap: var(--s3); }
+    .texts, .panes { display: grid; }
+    .texts > *, .panes > :global(*) { grid-area: 1 / 1; }
+    .texts p { font-size: var(--size-lead); line-height: 1.45; color: var(--text-soft); }
+    /* All four share one place, so nothing below them moves when a view changes. */
+    :global(html.js) .texts p:not([data-active]), :global(html.js) .panes > :global(.pane:not([data-active])) { visibility: hidden; opacity: 0; }
+    .texts p, .panes > :global(.pane) { transition: opacity 0.3s; }
+    :global(html:not(.js)) .tabs { display: none; }
+    :global(html:not(.js)) :is(.texts, .panes) > :global(*) { grid-area: auto; margin-bottom: var(--s3); }
   }
 </style>

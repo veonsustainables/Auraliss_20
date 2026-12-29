@@ -25,5 +25,9 @@ const bars = Array.from({ length: N }, (_, i) => { const t = Math.max(0, Math.mi
   svg.plot { height: min(46svh, 26rem); }
   rect { fill: var(--black); transform-box: fill-box; transform-origin: 50% 100%; } .after { fill: var(--turquoise); }
   .tag { position: absolute; bottom: 0; padding-left: var(--s2); font-size: var(--size-small); color: var(--text-soft); white-space: nowrap; }
-  @media (max-width: 63.99rem) { svg.plot { height: 30svh; } .tag { bottom: auto; top: calc(100% - var(--s5) + 0.7rem); right: 0; white-space: normal; } }
+  @media (max-width: 63.99rem) {
+    svg.plot { height: 15rem; } .chart { padding-bottom: 3.6rem; }
+    .tag { bottom: auto; top: calc(100% - 3.1rem); right: 0; white-space: normal; line-height: 1.35; padding-left: 0; }
+    .tag:first-of-type { right: 54%; }
+  }
 </style>

@@ -74,13 +74,16 @@ const points: Record<string, string[]> = { automation: services.automation, elec
   .first { display: grid; gap: var(--s6); }
   dd a { color: var(--turquoise); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
   @media (max-width: 63.99rem) {
-    .hero { grid-template-columns: minmax(0, 1fr); align-content: end; }
-    .both { grid-row: 1; height: 34svh; margin: 0 calc(var(--gutter) * -0.5) 2svh; }
-    .service, .service--flip { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: var(--s5); }
+    .hero { grid-template-columns: minmax(0, 1fr); align-content: end; gap: var(--s3); padding-bottom: var(--s5); }
+    .both { grid-row: 1; height: 17rem; margin: 0; }
+    .words { gap: var(--s3); }
+    .service, .service--flip { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: var(--s4); }
     .service--flip h2 { order: 0; justify-self: start; }
-    .offer { font-size: min(10.8vw, 8svh); }
-    .sign, .service--flip .sign { top: calc(var(--space-section) - 5.5rem); left: var(--gutter); right: auto; }
-    .sign > [data-seq='emblem'] { width: 4.5rem; }
-    .sign :global(.glyph) { width: 46vw; }
+    .offer { font-size: clamp(2.5rem, 11vw, 4.5rem); line-height: 1.02; }
+    .sign, .service--flip .sign { position: static; }
+    .sign > [data-seq='emblem'] { width: 5.5rem; }
+    .sign :global(.glyph) { width: 10rem; }
+    .about { gap: var(--s4); }
+    .first { gap: var(--s5); }
   }
 </style>

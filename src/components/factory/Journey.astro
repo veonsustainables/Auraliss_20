@@ -10,7 +10,7 @@ import { journey as j } from '../../data/factory';
 import { plot } from '../../lib/live';
 ---
 
-<div class="journey" data-seq="journey" role="img" aria-label={`${j.steps.map((s) => s.title).join('. ')}.`}>
+<div class="journey only-wide" data-seq="journey" role="img" aria-label={`${j.steps.map((s) => s.title).join('. ')}.`}>
   <svg class="world" viewBox="0 0 700 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
     <g data-camera>
       <g data-rig><Rig /></g>
@@ -54,18 +54,10 @@ import { plot } from '../../lib/live';
   :global(html[data-motion='reduce']) .world, :global(html:not(.js)) .world, :global(html[data-motion='reduce']) .front, :global(html:not(.js)) .front { position: relative; height: auto; }
   :global(html[data-motion='reduce']) .front, :global(html:not(.js)) .front { aspect-ratio: 1.35; }
   /* Both fit on one screen, clear of the header. */
-  @media (min-width: 54.01rem), (min-aspect-ratio: 1/1) and (min-width: 36.01rem) {
+  @media (min-width: 64rem) {
     :global(html[data-motion='reduce']) .journey, :global(html:not(.js)) .journey { padding-top: 5.5rem; justify-items: center; }
     :global(html[data-motion='reduce']) .world, :global(html:not(.js)) .world { height: 48svh; }
     :global(html[data-motion='reduce']) .front, :global(html:not(.js)) .front { width: auto; height: 34svh; }
   }
   :global(html[data-motion='reduce']) :is([data-software], [data-stream]), :global(html:not(.js)) :is([data-software], [data-stream]) { display: none; }
-  @media (max-width: 63.99rem) {
-    .web { left: 3%; width: 82%; }
-    .app { width: 25%; bottom: 4%; right: 2%; }
-    /* Only the newest sensor carries its name, so nothing overlaps. */
-    .journey :global(.r-name) { opacity: 0; transition: opacity 0.3s; }
-    .journey :global([data-sensor][data-new] .r-name) { opacity: 1; }
-    :global(html[data-motion='reduce']) .journey :global(.r-name) { opacity: 1; }
-  }
 </style>

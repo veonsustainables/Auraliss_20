@@ -9,7 +9,7 @@ const t = electrical.tangle, list = Array.from({ length: WIRES }, (_, i) => i);
 <section class="seq seq--pass tangle" data-ground="light" data-scene="day" data-seq="tangle">
   <div class="seq__hold">
     <div class="head"><h2>{t.title}</h2><p class="lead">{t.text}</p></div>
-    <div class="loom" id="loom">
+    <div class="loom" id="loom" data-picture>
       <ol aria-hidden="true">{list.map((i) => <li data-tag={i}>{i + 1}</li>)}</ol>
       <svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
         {list.map((i) => <path class:list={['trace', { bright: i % 3 === 1, deep: i % 3 === 2 }]} data-wire d={wire(i, 1)}></path>)}
@@ -38,9 +38,11 @@ const t = electrical.tangle, list = Array.from({ length: WIRES }, (_, i) => i);
   .state span { grid-area: 1 / 1; }
   [data-before] { opacity: 0; }
   @media (max-width: 63.99rem) {
-    .loom { height: 36svh; }
-    li { width: 2rem; }
-    .trace { stroke-width: 3; }
+    .seq__hold { gap: var(--s4); }
+    .head { display: grid; gap: var(--s3); }
+    .loom { height: 21rem; }
+    li { width: 2.25rem; margin: 0.2rem 0; }
+    .trace { stroke-width: 3.5; }
   }
   :global(html[data-motion='reduce']) [data-before], :global(html:not(.js)) [data-before] { display: none; }
 </style>

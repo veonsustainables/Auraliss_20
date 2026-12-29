@@ -89,13 +89,39 @@ function sizeOf(svg: SVGSVGElement) {
   sizes.set(svg, now);
   return now;
 }
+type Point = { x: number; y: number };
+/**
+ * `n + 1` points along a line, evenly spaced, worked out from its own description. The browser can be asked for each of them (getPointAtLength), but nine hundred such questions
+ * stop the page for a third of a second on a slow computer, and that was at the first step of the scroll. Arcs and lines in several pieces are still measured by the browser.
+ */
+function spread(d: string): { long: number; at: (n: number) => Point[] } | null {
+  if (/[^MLHVCSQZ\s\d.,+-]/.test(d) || d.indexOf('M', 1) > 0 || !d.startsWith('M')) return null;
+  const line: Point[] = [], far: number[] = [];
+  let x = 0, y = 0, cx = 0, cy = 0, long = 0;
+  const to = (px: number, py: number) => { if (line.length) long += Math.hypot(px - x, py - y); x = px; y = py; line.push({ x, y }); far.push(long); };
+  const curve = (x1: number, y1: number, x2: number, y2: number, x3: number, y3: number) => { const x0 = x, y0 = y; for (let i = 1; i <= 48; i++) { const t = i / 48, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, e = t * t * t; to(a * x0 + b * x1 + c * x2 + e * x3, a * y0 + b * y1 + c * y2 + e * y3); } cx = x2; cy = y2; };
+  for (const [, name, rest] of d.matchAll(/([A-Z])([^A-Z]*)/g)) {
+    const v = (rest!.match(/[+-]?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number), size = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, Z: 0 }[name!]!;
+    if (name === 'Z') to(line[0]!.x, line[0]!.y);
+    for (let i = 0; size && i + size <= v.length; i += size) {
+      const q = v.slice(i, i + size) as [number, number, number, number, number, number];
+      if (name === 'C') curve(...q);
+      else if (name === 'S') curve(2 * x - cx, 2 * y - cy, q[0], q[1], q[2], q[3]);
+      else if (name === 'Q') curve(x + (2 / 3) * (q[0] - x), y + (2 / 3) * (q[1] - y), q[2] + (2 / 3) * (q[0] - q[2]), q[3] + (2 / 3) * (q[1] - q[3]), q[2], q[3]);
+      else to(name === 'V' ? x : q[0], name === 'H' ? y : name === 'V' ? q[0] : q[1]);
+      if (name !== 'C' && name !== 'S') { cx = x; cy = y; }
+    }
+  }
+  if (line.length < 2 || !long) return null;
+  return { long, at: (n) => { let k = 1; return Array.from({ length: n + 1 }, (_, i) => { const goal = (long * i) / n; while (k < line.length - 1 && far[k]! < goal) k++; const a = line[k - 1]!, b = line[k]!, t = far[k]! > far[k - 1]! ? Math.min(1, (goal - far[k - 1]!) / (far[k]! - far[k - 1]!)) : 0; return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; }); } };
+}
 /** The line as it is on the screen. A drawing can be stretched, so lengths are measured there and not in the file. */
 function course(line: SVGPathElement): Course {
   const { w, h } = sizeOf(line.ownerSVGElement!), old = courses.get(line);
   if (old && old.w === w && old.h === h) return old;
-  const m = line.getScreenCTM(), sx = m ? Math.hypot(m.a, m.b) : 1, sy = m ? Math.hypot(m.c, m.d) : 1, total = line.getTotalLength(), n = Math.min(900, Math.max(2, Math.ceil(total / 3))), at: Course['at'] = [];
+  const m = line.getScreenCTM(), sx = m ? Math.hypot(m.a, m.b) : 1, sy = m ? Math.hypot(m.c, m.d) : 1, own = spread(line.getAttribute('d') ?? ''), total = own?.long ?? line.getTotalLength(), n = Math.min(900, Math.max(2, Math.ceil(total / 3))), at: Course['at'] = [], points = own?.at(n);
   let far = 0;
-  for (let i = 0; i <= n; i++) { const p = line.getPointAtLength((total * i) / n), q = at[i - 1]; if (q) far += Math.hypot((p.x - q.x) * sx, (p.y - q.y) * sy); at.push({ x: p.x, y: p.y, far }); }
+  for (let i = 0; i <= n; i++) { const p = points?.[i] ?? line.getPointAtLength((total * i) / n), q = at[i - 1]; if (q) far += Math.hypot((p.x - q.x) * sx, (p.y - q.y) * sy); at.push({ x: p.x, y: p.y, far }); }
   const now = { w, h, long: far, at };
   courses.set(line, now);
   return now;

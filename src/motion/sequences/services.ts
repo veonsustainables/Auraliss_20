@@ -1,7 +1,7 @@
 /** The three services: a cabinet, a tangle, an app that is built, and a tap that arrives somewhere else. */
 import gsap from 'gsap';
 import { WIRES, wire } from '../../lib/wires';
-import { alive, all, atEnd, mix, onPhone, part, scrub, settle, soft, steps } from './kit';
+import { alive, all, atEnd, mix, onPhone, part, scrub, settle, show, soft, steps } from './kit';
 
 /** A small sign that draws itself once, when it comes into view. */
 export function emblem(el: HTMLElement) {
@@ -17,6 +17,14 @@ export function cabinet(el: HTMLElement) {
   const lines = all<SVGPathElement>(drawing, 'path'), numbers = all<SVGTextElement>(drawing, 'text'), rows = all<SVGGElement>(el, '[data-row]');
   const dials = all<SVGGElement>(gauges, '.dial').map((g, i) => ({ needle: g.querySelector<SVGPathElement>('.needle')!, ring: g.querySelector<SVGPathElement>('.ring')!, at: Number(g.dataset.at), off: [-64, 88, -96][i]! }));
   let at = 0;
+  if (onPhone()) {
+    // Three pictures, and each one moves while it comes in: the drawing is drawn, the panel comes to life, the needles agree.
+    atEnd(() => { [...lines, ...numbers, ...rows].forEach((n) => { n.style.cssText = ''; }); dials.forEach((d) => { d.needle.setAttribute('transform', `rotate(${d.at})`); d.ring.style.cssText = ''; }); });
+    const way = (trigger: Element) => ({ trigger, from: 'top 80%', to: 'bottom 74%' });
+    scrub(el, (p) => { const pen = mix(0.1, 1, p) * (lines.length + 3); lines.forEach((l, i) => { l.style.strokeDashoffset = (1.001 - soft(part(pen, i, i + 3))).toFixed(3); }); numbers.forEach((n, i) => { n.style.opacity = part(p, 0.4 + i * 0.05, 0.5 + i * 0.05).toFixed(2); }); }, way(drawing));
+    scrub(el, (p) => rows.forEach((r, i) => r.style.setProperty('--on', soft(part(p, 0.3 + i * 0.17, 0.46 + i * 0.17)).toFixed(3))), way(el.querySelector('.inside')!));
+    scrub(el, (p) => { at = 2.2 + p * 0.85; }, way(gauges));
+  } else {
   atEnd(() => { [box, door, drawing, gauges, ...lines, ...numbers, ...rows].forEach((n) => { n.style.cssText = ''; }); dials.forEach((d) => { d.needle.setAttribute('transform', `rotate(${d.at})`); d.ring.style.cssText = ''; }); });
   steps(el, (f) => {
     at = f;
@@ -30,8 +38,9 @@ export function cabinet(el: HTMLElement) {
     gauges.style.visibility = f > 1.7 ? '' : 'hidden';
     rows.forEach((r, i) => r.style.setProperty('--on', soft(part(f, 1.5 + i * 0.11, 1.62 + i * 0.11)).toFixed(3)));
   });
+  }
   // The needles tremble until each one agrees with the known value.
-  alive(owner, (t) => {
+  alive(onPhone() ? gauges : owner, (t) => {
     if (at < 1.6) return;
     dials.forEach((d, i) => {
       const k = part(at, 2.4 + i * 0.16, 2.66 + i * 0.16), left = (1 - settle(k)) * Math.cos(k * 9.4), shake = (1 - k) * (Math.sin(t * 9 + i * 2) + Math.sin(t * 23 + i)) * 2.2;
@@ -60,6 +69,13 @@ export function tangle(el: HTMLElement) {
 }
 
 /* ---------- Application as a Service ---------- */
+
+/** Phones: the parts of one picture arrive one after the other while it comes in. */
+export function pieces(el: HTMLElement) {
+  const bits = all(el, '[data-bit]'), n = bits.length;
+  atEnd(() => bits.forEach((b) => { b.style.opacity = b.style.transform = ''; }));
+  scrub(el, (p) => bits.forEach((b, i) => show(b, soft(part(p, (i / n) * 0.7, (i / n) * 0.7 + 0.3)), 22)), { trigger: el, from: 'top 88%', to: 'bottom 72%' });
+}
 
 export function builder(el: HTMLElement) {
   const owner = el.closest('.shot')!, screen = el.querySelector<HTMLElement>('.screen')!, svg = el.querySelector<SVGElement>('.lines')!, lines = all<SVGPathElement>(svg, 'path'), blocks = all(screen, '.block'), base = el.querySelector<HTMLElement>('.base')!, phone = el.querySelector<HTMLElement>('.phone')!, small = onPhone();
@@ -107,7 +123,7 @@ export function sync(el: HTMLElement) {
     }
     const i = tapped - 1, k = i >= 0 ? part(p, when[i]!, when[i]! + long) : 1;
     if (k > 0 && k < 1) {
-      const a = place(taps[i]!, 1), b = place(rows[i]!, small ? 0.86 : 0.93), e = soft(k), lift = small ? 10 : Math.min(150, Math.abs(b.x - a.x) * 0.25);
+      const a = place(taps[i]!, 1), b = place(rows[i]!, small ? 0.86 : 0.93), e = soft(k), lift = small ? 0 : Math.min(150, Math.abs(b.x - a.x) * 0.25);
       spark.style.opacity = Math.min(1, k * 8, (1 - k) * 8).toFixed(2);
       spark.style.transform = `translate(${mix(a.x, b.x, e).toFixed(1)}px, ${(mix(a.y, b.y, e) - Math.sin(Math.PI * e) * lift).toFixed(1)}px) rotate(${(e * 180).toFixed(0)}deg)`;
     } else spark.style.opacity = '0';

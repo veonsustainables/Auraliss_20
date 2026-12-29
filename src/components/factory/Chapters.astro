@@ -1,0 +1,75 @@
+---
+/**
+ * Phones: the way from the machine to the dashboard as five pictures of their own, each below its words. Laptops see it as one picture with a camera (Journey.astro).
+ * chapter() in src/motion/sequences/factory.ts lets each of them build up while it comes in.
+ */
+import App from './App.astro';
+import Machine from './Machine.astro';
+import Rig from './Rig.astro';
+import { journey as j } from '../../data/factory';
+import { plot } from '../../lib/live';
+import { spots } from '../../lib/rig';
+const bars = [62, 88, 48, 74, 56];
+---
+
+<div class="chapter only-phone" style="order:2" data-seq="chapter" role="img" aria-label={j.steps[0]!.title}>
+  <svg viewBox="16 84 632 316" aria-hidden="true"><Machine /></svg>
+</div>
+
+<div class="chapter only-phone" style="order:4" data-seq="chapter">
+  <svg viewBox="76 334 632 316" aria-hidden="true">
+    <g transform="translate(60 250)"><Machine /></g>
+    {spots.map((s, i) => <g transform={`translate(${s.x} ${s.y})`}><g data-puck><circle class="r-ring" r="25"></circle><circle class="spot" r="21"></circle><text class="number" y="9">{i + 1}</text></g></g>)}
+  </svg>
+  <ol class="names">{j.sensors.map((name, i) => <li data-name><b aria-hidden="true">{i + 1}</b>{name}</li>)}</ol>
+</div>
+
+<div class="chapter only-phone" style="order:6" data-seq="chapter" role="img" aria-label={j.steps[2]!.title}>
+  <svg viewBox="50 20 690 632" aria-hidden="true">
+    <Rig labels={false} />
+    <text class="unit" x="503" y="138">{j.unit.split(' ')[0]}</text><text class="unit" x="503" y="170">{j.unit.split(' ')[1]}</text>
+  </svg>
+</div>
+
+<div class="chapter software only-phone" style="order:8" data-seq="chapter" role="img" aria-label={j.steps[3]!.title}>
+  <p class="top">{j.software}</p>
+  <div class="field" data-bit><p>{j.incoming}</p><div class="raw">{bars.map((w) => <span><i></i><u style={`width:${w}%`}></u></span>)}</div></div>
+  <div class="field" data-bit><p>{j.trends}</p>{(['calm', 'busy'] as const).map((kind, i) => <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path class="area" data-live={kind} data-phase={i} data-fill d={plot(kind, i * 3, { fill: true, n: 46 })}></path><path class="trace" data-live={kind} data-phase={i} d={plot(kind, i * 3, { n: 46 })}></path></svg>)}</div>
+  <div class="field" data-bit><p>{j.alerts}</p><p class="calm"><i></i>{j.allGood}</p><p class="calm calm--on"><i></i>{j.look}</p></div>
+</div>
+
+<div class="chapter pair only-phone" style="order:10" data-seq="chapter" role="img" aria-label={j.steps[4]!.title}>
+  <div data-bit><App view={0} frame="browser" /></div>
+  <div class="hand" data-bit><App view={3} /></div>
+</div>
+
+<style>
+  .chapter { display: grid; gap: var(--s3); width: 100%; }
+  .chapter > svg { width: 100%; height: auto; overflow: visible; }
+  .spot { fill: var(--turquoise); stroke: var(--black); stroke-width: 2; }
+  .number { font: 500 26px var(--font); text-anchor: middle; fill: var(--black); }
+  .names { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; }
+  .names li { display: flex; align-items: center; gap: 0.75rem; min-height: 2.5rem; border-bottom: 1px solid var(--line); }
+  .names b { flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--turquoise); color: var(--black); font-size: 0.9375rem; font-weight: var(--weight-strong); }
+  .unit { font: 400 28px var(--font); fill: var(--turquoise-25); }
+  .chapter :global(.r-text--unit) { display: none; }
+  /* As large as a fingertip can see. */
+  .chapter :global(.rig [data-puck]) { scale: 1.6; }
+  .software { gap: 0.75rem; padding: 1.1rem; border-radius: 0.25rem 1.5rem 0.25rem 1.5rem; background: rgb(4 22 21 / 0.95); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.7); }
+  .top { font-size: 1.25rem; font-weight: var(--weight-display); padding-bottom: 0.25rem; }
+  .field { display: grid; gap: 0.6rem; padding: 0.85rem 0.95rem; border-radius: 0.2rem 1rem 0.2rem 1rem; background: rgb(44 221 203 / 0.07); box-shadow: inset 0 0 0 1px rgb(44 221 203 / 0.2); }
+  .field > p:first-child { color: var(--turquoise-25); line-height: 1.25; }
+  .field svg { width: 100%; height: 4rem; }
+  .area { fill: rgb(44 221 203 / 0.14); }
+  .raw { display: grid; gap: 0.4rem; }
+  .raw span { display: flex; align-items: center; gap: 0.6rem; height: 1.25rem; padding: 0 0.6rem; border-radius: 0.3rem; background: rgb(44 221 203 / 0.1); }
+  .raw i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--turquoise); }
+  .raw u { height: 0.35rem; max-width: 80%; border-radius: 1rem; background: rgb(255 255 255 / 0.4); }
+  .calm { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0 0.85rem; border-radius: 0.4rem; background: rgb(44 221 203 / 0.1); }
+  .calm i { flex: none; width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--turquoise); }
+  .calm--on { background: var(--white); color: var(--black); }
+  /* The browser behind, the phone in front of it. */
+  .pair { position: relative; padding-bottom: 11rem; }
+  .hand { position: absolute; right: 0.4rem; bottom: 0.3rem; width: min(15.5rem, 72%); }
+  .hand :global(.screen) { border-radius: 1.5rem; }
+</style>

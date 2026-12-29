@@ -11,9 +11,9 @@ import { application } from '../../data/services';
 
 <Base title={pages.application.title} description={pages.application.summary} page="application" draft="src/data/pages.ts and src/data/services.ts">
   <!-- An app is built in front of you: lines, parts, data, and then both sizes. -->
-  <section class="shot shot--close" data-scene="studio">
-    <div class="shot__view"><div class="shot__hold" data-hold><Builder /></div></div>
-    <div class="shot__text" data-steps>
+  <section class="shot shot--close opening" data-scene="studio">
+    <div class="shot__view loose"><div class="shot__hold loose" data-hold><Builder /></div></div>
+    <div class="shot__text loose" data-steps>
       <div data-cue="{}">
         <h1 class="long" data-reveal data-quiet>{pages.application.headline}</h1>
         <p class="lead" data-rise="0.4">{pages.application.summary}</p>
@@ -35,5 +35,9 @@ import { application } from '../../data/services';
 
 <style>
   .long { font-size: min(calc(var(--size-hero) * 0.82), 13svh); line-height: 1; letter-spacing: -0.04em; }
-  @media (max-width: 63.99rem) { .long { font-size: min(12vw, 6.2svh); } }
+  @media (max-width: 63.99rem) {
+    .long { font-size: clamp(2.75rem, 12vw, 5rem); }
+    .opening { padding-top: calc(var(--header-h) + 2.5rem); }
+    .step:nth-child(2) { order: 1; } .step:nth-child(3) { order: 3; } .step:nth-child(4) { order: 5; } .step:nth-child(5) { order: 7; }
+  }
 </style>

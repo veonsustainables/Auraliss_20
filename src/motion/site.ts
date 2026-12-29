@@ -19,6 +19,7 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 /** Pages with something of their own to run. Loaded only when the page is opened. May return a clean-up function. */
 const extras: Record<string, () => Promise<{ default: () => void | (() => void) }>> = {
   auraflow: () => import('./pages/twin'),
+  automation: () => import('./pages/automation'),
   ayam: () => import('./pages/ayam'),
 };
 

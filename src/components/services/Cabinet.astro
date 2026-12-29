@@ -125,18 +125,24 @@ const dials = [{ x: 150, y: 118, r: 74, at: 38 }, { x: 80, y: 278, r: 50, at: -5
   .ring { fill: none; stroke: var(--turquoise); stroke-width: 6; stroke-dasharray: 1; }
   .seq__note { position: absolute; right: 0; bottom: 3svh; }
   @media (max-width: 63.99rem) {
-    .bay { height: 54svh; }
-    .cabinet { --h: 40svh; left: 12%; bottom: 3svh; perspective: calc(var(--h) * 4.5); }
-    .seq__note { right: var(--gutter); bottom: -2.5svh; }
+    /* The drawing, the panel and the gauges are three pictures, each as wide as the page. */
+    :is(.bay, .cabinet, .box, .door, .front) { display: contents; }
+    .cabinet::after, .front::before, .wall, .rear, .handle { display: none; }
+    .cabinet svg { position: static; inset: auto; transform: none; width: 100%; height: auto; padding: 1rem; border-radius: 0.25rem 1.5rem 0.25rem 1.5rem; background: linear-gradient(160deg, color-mix(in srgb, var(--turquoise) 15%, var(--black)), var(--black) 70%); box-shadow: inset 0 0 0 1px var(--line-strong); overflow: hidden; }
+    .cabinet .drawing { order: 2; } .cabinet .inside { order: 4; } .cabinet .gauges { order: 6; }
+    .drawing text { font-size: 13px; }
+    .gauges text { font-size: 16px; }
+    .seq__note { position: static; order: 7; margin-top: calc(var(--s3) * -1); }
   }
-  /* Without motion: the drawing, the panel and the gauges stand beside each other. */
-  :global(html[data-motion='reduce']) .bay, :global(html:not(.js)) .bay { height: auto; padding-top: calc(var(--header-h) + var(--s4)); }
-  :global(html[data-motion='reduce']) .cabinet, :global(html:not(.js)) .cabinet { position: relative; inset: auto; width: 100%; height: auto; perspective: none; }
-  :global(html[data-motion='reduce']) .box, :global(html:not(.js)) .box { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); transform: none; }
-  :global(html[data-motion='reduce']) .cabinet :is(.door, .front), :global(html:not(.js)) .cabinet :is(.door, .front) { display: contents; }
-  :global(html[data-motion='reduce']) .cabinet :is(.wall, .rear, .handle, .front::before), :global(html:not(.js)) .cabinet :is(.wall, .rear, .handle) { display: none; }
-  :global(html[data-motion='reduce']) .cabinet svg, :global(html:not(.js)) .cabinet svg { position: static; width: 100%; height: auto; transform: none; background: var(--black); box-shadow: inset 0 0 0 1px var(--line-strong); border-radius: 0.25rem 1.2rem 0.25rem 1.2rem; }
-  :global(html[data-motion='reduce']) .drawing, :global(html:not(.js)) .drawing { order: -1; }
-  :global(html[data-motion='reduce']) :global(html:not(.js)) 
-  :global(html[data-motion='reduce']) .seq__note, :global(html:not(.js)) .seq__note { position: static; margin-top: var(--s3); }
+  @media (min-width: 64rem) {
+    /* Without motion: the drawing, the panel and the gauges stand beside each other. */
+    :global(html[data-motion='reduce']) .bay, :global(html:not(.js)) .bay { height: auto; padding-top: calc(var(--header-h) + var(--s4)); }
+    :global(html[data-motion='reduce']) .cabinet, :global(html:not(.js)) .cabinet { position: relative; inset: auto; width: 100%; height: auto; perspective: none; }
+    :global(html[data-motion='reduce']) .box, :global(html:not(.js)) .box { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); transform: none; }
+    :global(html[data-motion='reduce']) .cabinet :is(.door, .front), :global(html:not(.js)) .cabinet :is(.door, .front) { display: contents; }
+    :global(html[data-motion='reduce']) .cabinet :is(.wall, .rear, .handle, .front::before), :global(html:not(.js)) .cabinet :is(.wall, .rear, .handle) { display: none; }
+    :global(html[data-motion='reduce']) .cabinet svg, :global(html:not(.js)) .cabinet svg { position: static; width: 100%; height: auto; transform: none; background: var(--black); box-shadow: inset 0 0 0 1px var(--line-strong); border-radius: 0.25rem 1.2rem 0.25rem 1.2rem; }
+    :global(html[data-motion='reduce']) .drawing, :global(html:not(.js)) .drawing { order: -1; }
+    :global(html[data-motion='reduce']) .seq__note, :global(html:not(.js)) .seq__note { position: static; margin-top: var(--s3); }
+  }
 </style>

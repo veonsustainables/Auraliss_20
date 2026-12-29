@@ -11,11 +11,11 @@ const waves = Array.from({ length: 7 }, (_, k) => { let d = '', x = 24; while (x
 
 <section class="seq seq--pass layers" data-scene="studio" data-air='{"auraX":0.4,"floor":0}' data-seq="layers">
   <div class="seq__hold">
-    <div class="words">
+    <div class="words loose">
       <h2>{title}</h2>
       <ol>{items.map((l) => <li><h3>{l.name}</h3><p>{l.text}</p></li>)}</ol>
     </div>
-    <div class="space" aria-hidden="true">
+    <div class="space" aria-hidden="true" data-picture>
       <div class="stack">
         <div class="plate"><svg viewBox="0 0 200 200">{dots.map((d) => <circle cx={d.x} cy={d.y} r={d.r}></circle>)}</svg></div>
         <div class="plate"><svg viewBox="0 0 200 200">{waves.map((d) => <path class="trace" d={d}></path>)}</svg></div>
@@ -44,9 +44,7 @@ const waves = Array.from({ length: 7 }, (_, k) => { let d = '', x = 24; while (x
   .plate svg { width: 100%; height: 100%; }
   .signal { position: absolute; left: 50%; top: 50%; width: 0.9rem; height: 0.9rem; margin: -0.45rem; border-radius: 50%; background: var(--white); box-shadow: 0 0 1.5rem 0.4rem var(--turquoise); opacity: 0; }
   @media (max-width: 63.99rem) {
-    .seq__hold { grid-template-columns: minmax(0, 1fr); }
-    .space { order: -1; --size: min(26svh, 50vw); height: 40svh; }
-    ol { gap: var(--s3); } .words { gap: var(--s4); }
-    h3 { margin-bottom: var(--s1); }
+    .space { order: 1; --size: min(15rem, 60vw); height: calc(var(--size) * 1.75); }
+    ol { order: 2; gap: var(--s4); }
   }
 </style>

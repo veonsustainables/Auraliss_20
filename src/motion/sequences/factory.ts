@@ -9,7 +9,7 @@ import { alive, all, along, atEnd, mix, onPhone, part, scrub, settle, soft, trac
 
 /** Keeps every chart inside `root` moving. `rate` is how fast its clock runs. */
 function live(root: Element, rate = 1) {
-  const charts = all<SVGElement | HTMLElement>(root, '[data-live]').map((el, i) => ({ el, kind: el.dataset.live!, seed: Number(el.dataset.seed ?? 0), fill: el.dataset.fill !== undefined, t: i % 3 }));
+  const charts = all<SVGElement | HTMLElement>(root, '[data-live]').map((el, i) => ({ el, kind: el.dataset.live!, seed: Number(el.dataset.seed ?? 0), fill: el.dataset.fill !== undefined, t: el.dataset.phase ? Number(el.dataset.phase) : i % 3 }));
   let clock = 0, wait = 0;
   return (dt: number) => {
     clock += dt * rate;
@@ -45,14 +45,14 @@ function packets(line: SVGPathElement, bits: SVGElement[], t: number, strength: 
 export function journey(el: HTMLElement) {
   const shot = el.closest<HTMLElement>('.shot')!, world = el.querySelector<SVGSVGElement>('.world')!, camera = el.querySelector<SVGGElement>('[data-camera]')!, get = <T extends Element>(q: string) => el.querySelector<T>(q)!;
   const rig = get<SVGGElement>('[data-rig]'), unit = get<SVGGElement>('[data-unit]'), software = get<SVGGElement>('[data-software]'), stream = get<SVGPathElement>('[data-stream]'), laptop = get<HTMLElement>('[data-from="laptop"]'), phone = get<HTMLElement>('[data-from="phone"]');
-  const pucks = all<SVGGElement>(el, '[data-puck]'), sensors = all<SVGGElement>(el, '[data-sensor]'), wires = all<SVGPathElement>(el, '[data-wire]'), leds = all<SVGCircleElement>(el, '[data-led]'), bits = all<SVGRectElement>(el, '.packet'), raw = all<SVGGElement>(el, '[data-raw]'), notes = all<SVGGElement>(el, '[data-note]'), trends = all<SVGElement>(el, '.software svg'), small = onPhone(), box = world.getAttribute('viewBox')!;
+  const pucks = all<SVGGElement>(el, '[data-puck]'), sensors = all<SVGGElement>(el, '[data-sensor]'), wires = all<SVGPathElement>(el, '[data-wire]'), leds = all<SVGCircleElement>(el, '[data-led]'), bits = all<SVGRectElement>(el, '.packet'), raw = all<SVGGElement>(el, '[data-raw]'), notes = all<SVGGElement>(el, '[data-note]'), trends = all<SVGElement>(el, '.software svg'), box = world.getAttribute('viewBox')!;
   let f = 0, W = 1, H = 1;
   const size = () => { W = el.clientWidth; H = el.clientHeight; world.setAttribute('viewBox', `0 0 ${W} ${H}`); };
   size();
   /** Where the camera stands: the middle of what it sees, how many units fit across, and how high the floor is on the screen. */
   const look = (k: number) => {
-    const ground = small ? 0.93 : (H - innerHeight * 0.13) / H, wide = small ? 720 : 900, mid = small ? 385 : 356, a = { x: mid, w: wide, y: 640 - ((ground - 0.5) * H * wide) / W };
-    const b = small ? { x: 1045, w: 640, y: 225 } : { x: 935, w: 900, y: 235 }, c = { x: b.x + 60, w: b.w * 1.06, y: b.y };
+    const ground = (H - innerHeight * 0.13) / H, wide = 900, mid = 356, a = { x: mid, w: wide, y: 640 - ((ground - 0.5) * H * wide) / W };
+    const b = { x: 935, w: 900, y: 235 }, c = { x: b.x + 60, w: b.w * 1.06, y: b.y };
     const p = soft(part(k, 3.35, 3.95)), q = soft(part(k, 4.35, 5)), m = (u: number, v: number, w: number) => mix(mix(u, v, p), w, q);
     return { x: m(a.x, b.x, c.x), y: m(a.y, b.y, c.y), w: m(a.w, b.w, c.w) };
   };
@@ -60,7 +60,7 @@ export function journey(el: HTMLElement) {
     const c = look(f), s = W / c.w;
     camera.setAttribute('transform', `translate(${(W / 2 - c.x * s).toFixed(2)} ${(H / 2 - c.y * s).toFixed(2)}) scale(${s.toFixed(4)})`);
     rig.style.setProperty('--u', (1 / s).toFixed(3));
-    (rig.firstElementChild as SVGElement).style.setProperty('--u', (Math.min(1.9, (small ? 0.9 : 1) / s)).toFixed(3));
+    (rig.firstElementChild as SVGElement).style.setProperty('--u', (Math.min(1.9, 1 / s)).toFixed(3));
     rig.style.opacity = mix(1, 0, soft(part(f, 3.35, 3.9))).toFixed(3);
     // Sensors: they come down onto the machine, press, and hold.
     let newest = -1;
@@ -111,23 +111,54 @@ export function journey(el: HTMLElement) {
   alive(shot, (t, dt) => { packets(stream, bits, t, part(f, 3.6, 3.8) * (1 - part(f, 4.4, 4.7))); if (f > 3.6) breathe(dt); });
 }
 
+/** Phones: one of the five pictures between the words. Sensors snap on one after the other, lines are drawn, panels rise. */
+export function chapter(el: HTMLElement) {
+  const pucks = all<SVGGElement>(el, '[data-puck]'), names = all(el, '[data-name]'), wires = all<SVGPathElement>(el, '[data-wire]'), leds = all(el, '[data-led]'), panels = all(el, '[data-bit]'), unit = el.querySelector<SVGGElement>('[data-unit]'), rings = all<SVGElement>(el, '.r-ring'), breathe = live(el);
+  let p = 0;
+  atEnd(() => { [...pucks, ...names, ...panels, ...rings].forEach((n) => { n.style.opacity = n.style.transform = ''; }); wires.forEach((w) => trace(w, 1)); leds.forEach((l) => { l.dataset.on = ''; }); });
+  scrub(el, (v) => {
+    p = v;
+    pucks.forEach((g, i) => { const k = wires.length ? 1 : part(p, i * 0.13, 0.2 + i * 0.13), e = settle(k); g.style.opacity = Math.min(1, k * 4).toFixed(2); g.style.transform = k >= 1 ? '' : `translateY(${(-60 * (1 - e)).toFixed(1)}px)`; });
+    names.forEach((n, i) => { n.style.opacity = mix(0.3, 1, part(p, 0.1 + i * 0.13, 0.2 + i * 0.13)).toFixed(2); });
+    wires.forEach((w, i) => { const k = part(p, i * 0.1, 0.4 + i * 0.1); trace(w, soft(k)); leds[i]!.toggleAttribute('data-on', k > 0.96); });
+    unit?.toggleAttribute('data-sending', p > 0.95);
+    panels.forEach((b, i) => { const k = soft(part(p, (i / panels.length) * 0.6, (i / panels.length) * 0.6 + 0.4)); b.style.opacity = k >= 1 ? '' : k.toFixed(3); b.style.transform = k >= 1 ? '' : `translateY(${((1 - k) * 26).toFixed(1)}px)`; });
+  }, { trigger: el, from: 'top 84%', to: 'bottom 74%' });
+  alive(el, (t, dt) => {
+    if (p > 0.5) breathe(dt);
+    rings.forEach((r, i) => { const k = (t * 0.5 + i * 0.37) % 2.2, on = k < 1 && p >= 1; r.style.transform = `scale(${on ? (1 + k * 1.1).toFixed(2) : 1})`; r.style.opacity = on ? (0.9 * (1 - k)).toFixed(2) : '0.35'; });
+  });
+}
+/** Phones: the view somebody has chosen moves, the other three rest. */
+export function picked(el: HTMLElement) { const breathe = live(el); alive(el, (_t, dt) => breathe(dt)); }
+
 /* ---------- six handwritings ---------- */
 
 export function signatures(el: HTMLElement) {
   const rows = all(el, 'li').map((li) => { const line = li.querySelector<SVGPathElement>('path')!; return { li, line, kind: line.dataset.signal as Signal, span: Number(line.dataset.span), rest: line.getAttribute('d')!, on: 0, seen: 0 }; }), small = onPhone();
   let p = 0, clock = 0;
   atEnd(() => rows.forEach((r) => { r.li.style.cssText = ''; r.line.setAttribute('d', r.rest); }));
+  // On a phone all six are open. Each one writes its line when it comes in, and moves only while it is on the screen.
+  if (small) {
+    rows.forEach((r) => {
+      const n = r.kind === 'vibration' ? 180 : 80, write = () => r.line.setAttribute('d', plot(r.kind, clock * 1.1, { n, span: r.span, upto: Math.max(0.01, r.seen), grow: 1 }));
+      let wait = 0;
+      scrub(r.li, (v) => { r.seen = v; write(); }, { trigger: r.li, from: 'top 88%', to: 'bottom 66%' });
+      alive(r.li, (_t, dt) => { clock += dt / 2; if ((wait += dt) > 0.03) { wait = 0; write(); } });
+    });
+    return;
+  }
   const shape = () => rows.forEach((r, i) => {
     const at = p * rows.length - 0.5, far = Math.abs(i - Math.min(rows.length - 1, Math.max(0, at)));
     // Each one stays open for a while, so that a single step of a mouse wheel never skips its words.
     r.on = soft(Math.min(1, Math.max(0, 1.35 - far * 1.5)));
     r.seen = Math.max(0, Math.min(1, (p * rows.length - i) * 1.9 + 0.15));
     r.li.style.setProperty('--on', r.on.toFixed(3));
-    r.li.style.flexGrow = (1 + r.on * (small ? 4.5 : 6.5)).toFixed(3);
+    r.li.style.flexGrow = (1 + r.on * 6.5).toFixed(3);
   });
   const draw = () => rows.forEach((r) => {
     if (r.on < 0.02 && r.seen > 0 && clock % 0.5 > 0.1) return;
-    const n = Math.round((r.kind === 'vibration' ? 300 : 130) * (small ? 0.6 : 1));
+    const n = r.kind === 'vibration' ? 300 : 130;
     r.line.setAttribute('d', plot(r.kind, clock * 1.1, { n, span: r.span, upto: Math.max(0.01, r.seen), grow: 0.25 + 0.75 * r.on }));
   });
   scrub(el, (v) => { p = v; shape(); }, { from: 'top 30%' });
@@ -137,15 +168,15 @@ export function signatures(el: HTMLElement) {
 /* ---------- four views ---------- */
 
 export function views(el: HTMLElement) {
-  const table = el.querySelector<HTMLElement>('.table')!, devices = all(el, '[data-device]'), phone = el.querySelector<HTMLElement>('.app')!, rows = all(el, 'li'), breathe = live(el), small = onPhone();
+  const table = el.querySelector<HTMLElement>('.table')!, devices = all(el, '[data-device]'), phone = el.querySelector<HTMLElement>('.app')!, rows = all(el, 'li'), breathe = live(el);
   let now = 0;
   const choose = (i: number) => { now = i; devices.forEach((d) => view(d, i)); rows.forEach((r, k) => r.toggleAttribute('data-active', k === i)); };
   atEnd(() => { table.style.transform = ''; phone.style.transform = ''; choose(0); });
   scrub(el, (p) => {
-    const k = p * 2 - 1, turn = small ? 0.6 : 1;
+    const k = p * 2 - 1;
     // Slow and heavy: the two lean the other way as the views go by, and the phone floats in front.
-    table.style.transform = `rotateX(${mix(9, 4, p).toFixed(2)}deg) rotateY(${(mix(-24, 20, soft(p)) * turn).toFixed(2)}deg) rotateZ(${(-k * 1.2 * turn).toFixed(2)}deg)`;
-    phone.style.transform = `translateZ(${small ? 2.5 : 6}rem) translateY(${(Math.sin(p * Math.PI) * -3).toFixed(2)}%) rotateY(${(k * -7 * turn).toFixed(2)}deg)`;
+    table.style.transform = `rotateX(${mix(9, 4, p).toFixed(2)}deg) rotateY(${mix(-24, 20, soft(p)).toFixed(2)}deg) rotateZ(${(-k * 1.2).toFixed(2)}deg)`;
+    phone.style.transform = `translateZ(6rem) translateY(${(Math.sin(p * Math.PI) * -3).toFixed(2)}%) rotateY(${(k * -7).toFixed(2)}deg)`;
     const i = Math.min(3, Math.floor(p * 4.02));
     if (i !== now) choose(i);
   }, { from: 'top 30%' });
@@ -154,7 +185,27 @@ export function views(el: HTMLElement) {
 
 /* ---------- alert and decision ---------- */
 
+/** Phones: every part has its own place, and one thing happens when it is reached. Only transforms and opacity move. */
+function alertOnPhone(el: HTMLElement) {
+  const plot = el.querySelector<HTMLElement>('[data-plot]')!, veil = el.querySelector<HTMLElement>('[data-veil]')!, line = el.querySelector<SVGElement>('[data-line]')!, hit = el.querySelector<HTMLElement>('.hit')!, news = el.querySelector<HTMLElement>('[data-news]')!, turn = el.querySelector<HTMLElement>('[data-turn]')!, options = all<HTMLButtonElement>(turn, 'button');
+  const press = (one: HTMLElement | null) => options.forEach((o) => o.setAttribute('aria-pressed', String(o === one)));
+  atEnd(() => { veil.style.transform = line.style.transform = hit.style.opacity = hit.style.transform = ''; delete news.dataset.wait; delete news.dataset.loud; if (!turn.dataset.mine) press(options.find((o) => o.dataset.best !== undefined) ?? null); });
+  // The curtain goes to the right and the line stays where it is: it is uncovered, not drawn again.
+  scrub(el, (p) => {
+    const k = 1 - p;
+    veil.style.transform = `translateX(${(-k * 100).toFixed(2)}%)`;
+    line.style.transform = `translateX(${(k * 100).toFixed(2)}%)`;
+    hit.style.opacity = p > 0.79 ? '1' : '0';
+    hit.style.transform = p > 0.79 ? '' : 'scale(2.4)';
+  }, { trigger: plot, from: 'top 82%', to: 'center 48%' });
+  const when = (trigger: Element, start: string, on: (there: boolean) => void) => { on(false); ScrollTrigger.create({ trigger, start, end: 'max', onToggle: (t) => on(t.isActive) }); };
+  when(news, 'top 62%', (there) => { news.toggleAttribute('data-wait', !there); news.toggleAttribute('data-loud', there); });
+  // Her advice lights up. A finger can choose something else, and then it stays that way.
+  when(turn, 'top 82%', (there) => { if (!turn.dataset.mine) press(there ? options.find((o) => o.dataset.best !== undefined)! : null); });
+}
+
 export function alert(el: HTMLElement) {
+  if (onPhone()) return alertOnPhone(el);
   const line = el.querySelector<SVGPathElement>('[data-reading]')!, over = el.querySelector<SVGPathElement>('[data-over]')!, hit = el.querySelector<HTMLElement>('.hit')!, rings = all(el, '.ping'), toast = el.querySelector<HTMLElement>('.toast')!, marker = el.querySelector<HTMLElement>('.marker')!, options = all(el, '.choice li'), chosen = options.findIndex((o) => o.hasAttribute('data-chosen')), breathe = live(el), phone = el.querySelector('.app')!;
   let p = 0, decided = -2;
   const settleOn = (i: number) => { if (i === decided) return; decided = i; options.forEach((o, k) => o.toggleAttribute('data-chosen', k === i)); };
@@ -177,7 +228,7 @@ export function alert(el: HTMLElement) {
     const choice = p < 0.62 ? -1 : p < 0.72 ? 0 : p < 0.835 ? 2 : chosen;
     settleOn(choice);
     // The marker is heavy: it leaves one option slowly and comes to rest on the next.
-    marker.style.left = `${(mix(mix(0, 2, soft(part(p, 0.68, 0.76))), chosen, soft(part(p, 0.79, 0.88))) / options.length) * 100}%`;
+    marker.style.transform = `translateX(${(mix(mix(0, 2, soft(part(p, 0.68, 0.76))), chosen, soft(part(p, 0.79, 0.88))) * 100).toFixed(2)}%)`;
     marker.style.opacity = soft(part(p, 0.6, 0.64)).toFixed(2);
   });
   alive(el, (t, dt) => {
