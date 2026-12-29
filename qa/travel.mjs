@@ -92,7 +92,7 @@ async function open(name, W, H) {
   page.on('pageerror', (e) => say('console', false, `${label}: ${e.message.slice(0, 160)}`));
   await page.goto(`${server.url}${PAGES[name]}?stage`);
   await wake(page);
-  await page.waitForFunction(() => window.__stage?.()?.actors && !document.documentElement.classList.contains('loading') && [...document.querySelectorAll('[data-actor="ayam"], [data-actor="zyren"]')].every((m) => window.__stage().actors.has(m.dataset.actor)), null, { timeout: 40000 });
+  await page.waitForFunction(() => window.__stage?.()?.actors && !document.documentElement.classList.contains('loading') && [...document.querySelectorAll('[data-actor="ayam"], [data-actor="zyren"]')].filter((m) => m.getClientRects().length).every((m) => window.__stage().actors.has(m.dataset.actor)), null, { timeout: 40000 });
   await page.waitForTimeout(700);
   await page.evaluate(tools);
   await page.mouse.move(W / 2, H * 0.4);

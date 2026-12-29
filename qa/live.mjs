@@ -24,7 +24,7 @@ const server = await serve(root), browser = await chromium.launch({ args: ['--en
 const total = {}, failed = [], notes = [];
 const say = (kind, ok, text) => { (total[kind] ??= [0, 0])[ok ? 0 : 1]++; if (!ok) failed.push(`${kind}: ${text}`); };
 
-const ready = async (p) => { await wake(p); await p.waitForFunction(() => window.__stage?.()?.actors && !document.documentElement.classList.contains('loading') && [...document.querySelectorAll('[data-actor="ayam"], [data-actor="zyren"]')].every((m) => window.__stage().actors.has(m.dataset.actor)), null, { timeout: 40000 }); };
+const ready = async (p) => { await wake(p); await p.waitForFunction(() => window.__stage?.()?.actors && !document.documentElement.classList.contains('loading') && [...document.querySelectorAll('[data-actor="ayam"], [data-actor="zyren"]')].filter((m) => m.getClientRects().length).every((m) => window.__stage().actors.has(m.dataset.actor)), null, { timeout: 40000 }); };
 async function open(path, w = 1440, h = 900) {
   const small = w < 600, context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: small, hasTouch: small, deviceScaleFactor: 1 }), page = await context.newPage(), name = `${path} ${w}`, loaded = [];
   await page.addInitScript(() => localStorage.setItem('auraliss-sound', 'off'));

@@ -33,7 +33,7 @@ const stops = [[0.5, 0.5], [2.5, 3.5], [1.5, 5.5], [9.5, 5.5], [8.5, 3.5], [10.5
   circle { fill: var(--white); opacity: clamp(0, (var(--way) - var(--i) * 0.98) * 30, 1); }
   @media (max-width: 63.99rem) {
     .far { height: auto; padding-bottom: 3.75rem; }
-    .plan { top: auto; bottom: 3.75rem; width: 108%; translate: -50% 52%; perspective: 34rem; }
+    .plan { top: auto; bottom: 3.75rem; width: min(108%, 27rem); translate: -50% 52%; perspective: 34rem; }
     .far > :global(.figure) { z-index: 1; }
   }
   :global(html[data-motion='reduce']) .far, :global(html:not(.js)) .far { height: 90svh; overflow-y: clip; }

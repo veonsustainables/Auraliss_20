@@ -59,9 +59,14 @@ async function look(path, W, H) {
         const track = e.closest('[data-seq], .shot, section'), box = track.getBoundingClientRect(), top = box.top + scrollY, r = e.getBoundingClientRect(), at = [r.top + scrollY - innerHeight * 0.45, top + Math.min(0, box.height - innerHeight), top - innerHeight * 0.1], room = box.height - innerHeight;
         for (let k = 0; k <= 8; k++) at.push(room > 40 ? top + (room * k) / 8 : top - innerHeight * 0.4 + ((box.height + innerHeight * 0.1) * k) / 8);
         let best = 0; for (const y of at) { scrollTo({ top: y, behavior: 'instant' }); for (let n = 0; n < (e.closest('.system') ? 70 : 5) && best < 0.5; n++) { await wait(220); const q = e.getBoundingClientRect(); if (q.bottom > 0 && q.top < innerHeight) best = Math.max(best, strong(e)); } if (best >= 0.5) break; }
+        if (best >= 0.5) continue;
+        // A view behind a tab: it has to be there when its tab is chosen.
+        const view = e.closest('[role="tabpanel"]')?.parentElement, tabs = view ? [...view.querySelectorAll('[role="tab"]')] : [];
+        for (const tab of tabs) { tab.click(); await wait(450); best = Math.max(best, strong(e)); if (best >= 0.5) break; }
+        tabs[0]?.click();
         if (best < 0.5) never.push(e);
       }
-      return { never: never.map((e) => `${what(e)} ${strong(e).toFixed(2)}`), late: late.filter((e) => !never.includes(e) && !e.closest('.system')).map((e) => `${what(e)} ${seen.get(e).toFixed(2)}`) };
+      return { never: never.map((e) => `${what(e)} ${strong(e).toFixed(2)}`), late: late.filter((e) => !never.includes(e) && !e.closest('.system, [role="tabpanel"]')).map((e) => `${what(e)} ${seen.get(e).toFixed(2)}`) };
     });
     stages.add(await page.evaluate(() => (document.documentElement.classList.contains('stage-on') ? 'the 3D stage' : 'still pictures')));
     const some = (l) => l.slice(0, 6).join(', ') + (l.length > 6 ? ` and ${l.length - 6} more` : '');

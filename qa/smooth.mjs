@@ -31,7 +31,7 @@ for (const size of sizes) {
   if (without.length) await page.addStyleTag({ content: without.map((w) => OFF[w]).join('\n') });
   // The way: from the moment the section comes in until it has left.
   await page.waitForTimeout(1500);
-  const way = await page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { from: Math.round(r.top + scrollY - innerHeight * 0.9), far: Math.round(r.height + innerHeight * 0.8) }; }, section);
+  const way = await page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); const most = document.documentElement.scrollHeight - innerHeight, from = Math.max(0, Math.round(r.top + scrollY - innerHeight * 0.9)); return { from, far: Math.min(Math.round(r.height + innerHeight * 0.8), most - from) }; }, section);
   await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), way.from);
   await page.waitForTimeout(2000);
   const off = await page.evaluate((y) => Math.abs(scrollY - y), way.from);

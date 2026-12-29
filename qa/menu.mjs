@@ -7,16 +7,16 @@
  *   closes   the button and the Escape key close it
  *
  *   npm run build && node qa/menu.mjs                       every page at 390x844, and a few pages at the other sizes
- *   node qa/menu.mjs dist --engine webkit
+ *   node qa/menu.mjs dist 390x844 --engine webkit           only these sizes, in Safari's engine
  */
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { pagesOf, serve } from './serve.mjs';
 
 const engines = createRequire(process.env.PLAYWRIGHT_FROM ? join(resolve(process.env.PLAYWRIGHT_FROM), 'x.js') : import.meta.url)('playwright');
-const args = process.argv.slice(2), take = (name) => { const i = args.indexOf(name); return i < 0 ? undefined : args.splice(i, 2)[1]; }, engine = take('--engine') ?? 'chromium', hands = Number(take('--hands') ?? 5), root = args[0] ?? 'dist';
+const args = process.argv.slice(2), take = (name) => { const i = args.indexOf(name); return i < 0 ? undefined : args.splice(i, 2)[1]; }, engine = take('--engine') ?? 'chromium', hands = Number(take('--hands') ?? 5), root = args.find((a) => /dist/.test(a)) ?? 'dist', only = args.find((a) => a !== root)?.split(',');
 const NEED = { Services: 3, Products: 6 }, server = await serve(root), browser = await engines[engine].launch(engine === 'chromium' ? { args: ['--disable-3d-apis'] } : {}), all = pagesOf(root);
-const jobs = [...all.map((path) => ({ path, size: '390x844' })), ...['360x740', '430x932', '768x1024', '844x390', '740x360'].flatMap((size) => ['/', '/products/eidos', '/services/automation'].map((path) => ({ path, size })))], total = { bar: [0, 0], opens: [0, 0], lists: [0, 0], choice: [0, 0], closes: [0, 0] }, failed = [];
+const jobs = [...all.map((path) => ({ path, size: '390x844' })), ...['360x740', '430x932', '768x1024', '844x390', '740x360'].flatMap((size) => ['/', '/products/eidos', '/services/automation'].map((path) => ({ path, size })))].filter((j) => !only || only.includes(j.size)), total = { bar: [0, 0], opens: [0, 0], lists: [0, 0], choice: [0, 0], closes: [0, 0] }, failed = [];
 const say = (kind, ok, text) => { total[kind][ok ? 0 : 1]++; if (!ok) failed.push(`${kind}: ${text}`); };
 
 const count = (page, label) => page.evaluate(async (label) => {

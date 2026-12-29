@@ -22,13 +22,16 @@ await Promise.all(Array.from({ length: 4 }, async () => {
     await page.waitForTimeout(options.javaScriptEnabled === false ? 500 : broken ? 6000 : 3500);
     const cdp = await context.newCDPSession(page), run = async (text) => (await cdp.send('Runtime.evaluate', { expression: text, returnByValue: true, awaitPromise: true })).result.value;
     const [top, tall] = await run(`(() => { const r = document.querySelector('.arrivals').getBoundingClientRect(); return [r.top + scrollY, r.height]; })()`);
+    // On a phone nothing holds still, so the list passes by: every name is visible all the time, and each of them is once in full view with nothing over it.
+    const passes = width < 1024, had = new Set();
     for (let i = 0; i <= 10; i++) {
       const y = Math.round(top + Math.max(0, tall - height) * (i / 10));
       await run(`scrollTo({ top: ${y}, behavior: 'instant' })`);
       await page.waitForTimeout(options.javaScriptEnabled === false ? 60 : 160);
       const seen = await run(`(() => { const list = [...document.querySelectorAll('.arrivals .plates a')]; return list.map((a) => { const r = a.getBoundingClientRect(); let o = 1; for (let e = a; e; e = e.parentElement) { const c = getComputedStyle(e); o *= Number(c.opacity); if (c.visibility !== 'visible' || c.display === 'none') o = 0; } const on = document.elementFromPoint(r.left + r.width / 2, Math.min(innerHeight - 2, Math.max(2, r.top + r.height / 2))); return { name: a.querySelector('.name').textContent, o, inside: r.left >= -1 && r.right <= innerWidth + 1 && r.top < innerHeight && r.bottom > 0 && r.width > 60, top: !!on && a.contains(on) }; }); })()`);
       checks++;
-      const bad = NAMES.filter((n) => { const s = seen.find((x) => x.name === n); return !s || s.o < 0.98 || !s.inside || (tall > height * 1.2 && !s.top); });
+      if (passes) seen.filter((s) => s.inside && s.top).forEach((s) => had.add(s.name));
+      const bad = NAMES.filter((n) => { const s = seen.find((x) => x.name === n); if (passes) return !s || s.o < 0.98 || (i === 10 && !had.has(n)); return !s || s.o < 0.98 || !s.inside || (tall > height * 1.2 && !s.top); });
       if (bad.length) failed.push(`${name}, ${width} x ${height}, ${i * 10} %: ${bad.join(', ')}`);
     }
     await context.close();

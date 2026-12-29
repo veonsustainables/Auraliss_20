@@ -1,5 +1,19 @@
 # Progress
 
+## The website on a phone, 30 December 2026
+
+On the branch `mobile`, from the tag `before-mobile`. Not published yet. Everything about it is in [mobile.md](mobile.md).
+
+| Step | State |
+|---|---|
+| 0. Tag, branch, pictures of every page before | done |
+| 1. Why it looked shrunk | done. Drawings and dashboards were scaled down together with their words |
+| 2. Design for the phone | done, every page, in the same code and at the same addresses |
+| 3. Scrolling and characters | done. Nothing holds still except Zyren's six steps |
+| 4. The slow section | done. The longest stop on a laptop fell from about 340 ms to 50 ms or less, with a processor four times slower |
+| 5. Phone performance | done. Not measured on a real phone |
+| 6. Tests | done, see the table in [mobile.md](mobile.md) |
+
 ## Published on 29 December 2026
 
 In `veonsustainables/Auraliss_19`, at https://veonsustainables.github.io/Auraliss_19/, when the user asked for it. The whole history is there, and the versions before are the tags `start`, `before-fix`, `before-fix-2` and `before-fix-3`. The pictures in `references/`, the comparisons in `qa/characters/` and the brief documents stay on this computer.

@@ -12,7 +12,7 @@ const server = await serve(process.argv[2] ?? 'dist'), browser = await chromium.
 let checks = 0;
 const say = (ok, text) => { checks++; if (!ok) failed.push(text); };
 const open = async () => { const p = await browser.newPage({ viewport: { width: 1440, height: 900 } }); await p.addInitScript(() => localStorage.setItem('auraliss-sound', 'off')); p.on('console', (m) => ['error', 'warning'].includes(m.type()) && loud.push(m.text().slice(0, 160))); p.on('pageerror', (e) => loud.push(e.message.slice(0, 160))); return p; };
-const ready = (p) => p.waitForFunction(() => window.__stage?.()?.actors && !document.documentElement.classList.contains('loading') && [...document.querySelectorAll('[data-actor="ayam"], [data-actor="zyren"]')].every((m) => window.__stage().actors.has(m.dataset.actor)), null, { timeout: 40000 });
+const ready = (p) => p.waitForFunction(() => window.__stage?.()?.actors && !document.documentElement.classList.contains('loading') && [...document.querySelectorAll('[data-actor="ayam"], [data-actor="zyren"]')].filter((m) => m.getClientRects().length).every((m) => window.__stage().actors.has(m.dataset.actor)), null, { timeout: 40000 });
 /** Where both characters are, at seven places of the page. */
 const poses = (p) => p.evaluate(async () => {
   const out = [], most = document.documentElement.scrollHeight - innerHeight;
