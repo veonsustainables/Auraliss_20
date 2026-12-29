@@ -14,7 +14,6 @@ const w = zyren.walk, at = walkWay.points, options = [w.side[0]!, w.chosen, w.si
   <div class="head head--wide"><h2 class="title" data-reveal>{w.title}</h2><p class="lead" data-rise>{w.text}</p></div>
   <div class="room" data-track data-act="zyren/walk">
     <div class="seq__hold" data-hold>
-      <div class="head head--small"><h2 class="title">{w.title}</h2><p class="lead">{w.text}</p></div>
       <div class="world" data-world>
         <svg class="links" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
           <path class="trace trace--soft" d={`M${at[0] * 10} 870H${at[5] * 10}`}></path>
@@ -25,6 +24,8 @@ const w = zyren.walk, at = walkWay.points, options = [w.side[0]!, w.chosen, w.si
         <ol class="points">{w.points.map((p, i) => <li id={`walk-${i}`} style={`left:${at[i]}%`} data-lit data-yours={i === 5 ? '' : undefined}><i aria-hidden="true"></i><span>{p}</span></li>)}</ol>
         <ul class="options">{options.map((o, i) => <li style={`--x:${side / 10}%;top:${rows[i]}%`} data-chosen={i === 1 ? '' : undefined}>{o}</li>)}</ul>
       </div>
+      <p class="dots" aria-hidden="true">{w.points.map(() => <i data-dot></i>)}</p>
+      <ol class="now" aria-hidden="true">{w.points.map((p) => <li>{p}</li>)}</ol>
       <p class="seq__note">{w.note}</p>
     </div>
   </div>
@@ -38,7 +39,7 @@ const w = zyren.walk, at = walkWay.points, options = [w.side[0]!, w.chosen, w.si
   .seq__hold { align-content: end; padding: 0 0 1.5svh; }
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); }
   .head--wide { padding: 10svh var(--gutter) 3svh; }
-  .head--small { display: none; }
+  .dots { display: none; }
   .head .lead { max-width: 28rem; flex: 0 1 28rem; }
   .world { position: absolute; inset: 0; }
   .links { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -54,27 +55,46 @@ const w = zyren.walk, at = walkWay.points, options = [w.side[0]!, w.chosen, w.si
   .points [data-yours] span { font-weight: var(--weight-strong); }
   .options li { position: absolute; left: var(--x); translate: 0 -50%; padding: 0.4em 1em; border-radius: 0.2rem 0.9rem 0.2rem 0.9rem; box-shadow: inset 0 0 0 1px var(--line-strong); background: rgb(0 0 0 / 0.75); white-space: nowrap; }
   .options [data-chosen] { background: var(--turquoise); color: var(--black); font-weight: var(--weight-strong); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .head--wide { display: none; }
-    .head--small { display: grid; gap: var(--s3); position: absolute; left: 0; right: 0; top: calc(var(--header-h) + 3svh); }
-    .head .lead { font-size: var(--size-body); }
-    .world { width: 1150px; right: auto; }
-    .points li { width: 9rem; }
-    .points i { width: 7rem; }
-    /* Closer to her, so that all three are on the screen. */
-    .options li { left: calc(var(--x) - 8.6%); font-size: var(--size-small); }
-    .branch { transform: translateX(-86px); }
-  }
+  .now { display: none; }
   /* Without motion: the words, then the finished graph. */
   :global(html[data-motion='reduce']) .head--wide, :global(html:not(.js)) .head--wide { padding: var(--space-section) var(--gutter) 0; }
   :global(html[data-motion='reduce']) .room, :global(html:not(.js)) .room { height: auto; }
   :global(html[data-motion='reduce']) .seq__hold, :global(html:not(.js)) .seq__hold { overflow-x: auto; padding: 0 0 var(--s5); }
   :global(html[data-motion='reduce']) .world, :global(html:not(.js)) .world { position: relative; inset: auto; height: 100svh; min-width: 60rem; }
   :global(html[data-motion='reduce']) .world :global(.walker.mark.figure), :global(html:not(.js)) .world :global(.walker.mark.figure) { position: absolute; left: 76%; width: 12%; margin: 0; top: calc(var(--floor) - var(--tall)); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    :global(html[data-motion='reduce']) .world, :global(html:not(.js)) .world { width: 1150px; height: 62svh; --floor: 50svh; }
-    :global(html[data-motion='reduce']) .links, :global(html:not(.js)) .links { top: 0; height: calc(var(--floor) / 0.87); }
-    :global(html[data-motion='reduce']) .head--small, :global(html:not(.js)) .head--small { position: sticky; left: 0; width: calc(100vw - 2 * var(--gutter)); padding-top: var(--space-section); }
-    :global(html[data-motion='reduce']) .seq__note, :global(html:not(.js)) .seq__note { position: sticky; left: 0; }
+  /* Phones: the one place that holds still, for one window of scrolling. The step she has reached stands large above her. */
+  @media (max-width: 63.99rem) {
+    .head--wide { display: grid; gap: var(--s3); padding: var(--space-section) var(--gutter) 0; }
+    .head .lead { max-width: 36rem; }
+    .room { margin-top: 0; }
+    .room .seq__hold.seq__hold.seq__hold { position: sticky; top: 0; height: 100svh; }
+    .world { width: max(1150px, 150vw); right: auto; }
+    .world :global(.walker.mark.figure) { position: absolute; top: calc(var(--floor) - var(--tall)); margin: 0; }
+    .points i { width: 7rem; }
+    .points span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .now { position: absolute; left: 0; right: 0; top: calc(var(--header-h) + 6svh); display: grid; }
+    .now li { grid-area: 1 / 1; font-size: var(--size-title); font-weight: var(--weight-display); line-height: 1.08; letter-spacing: -0.02em; max-width: 13ch; opacity: 0; transition: opacity 0.3s; }
+    .now [data-on] { opacity: 1; }
+    .dots { position: absolute; left: 0; top: calc(var(--header-h) + 3svh); display: flex; gap: 0.5rem; }
+    .dots i { width: 1.75rem; height: 3px; border-radius: 2px; background: var(--line-strong); transition: background-color 0.3s; }
+    .dots [data-on] { background: var(--turquoise); }
+    .seq__note { position: absolute; left: 0; bottom: max(2svh, env(safe-area-inset-bottom)); }
+    /* Closer to her, so that all three are on the screen. */
+    .options li { left: calc(var(--x) - 8.6%); padding: 0.55em 1em; }
+    .branch { transform: translateX(-86px); }
+  }
+  @media (max-width: 63.99rem) {
+    /* Without motion the six steps stand below each other. */
+    :global(html[data-motion='reduce']) .room .seq__hold.seq__hold.seq__hold, :global(html:not(.js)) .room .seq__hold.seq__hold.seq__hold { position: relative; height: auto; padding: var(--s4) 0 0; overflow: visible; }
+    :global(html[data-motion='reduce']) .world, :global(html:not(.js)) .world { width: auto; min-width: 0; height: auto; display: grid; gap: var(--s4); }
+    :global(html[data-motion='reduce']) :is(.links, .now, .dots), :global(html:not(.js)) :is(.links, .now, .dots) { display: none; }
+    :global(html[data-motion='reduce']) .world :global(.walker.mark.figure), :global(html:not(.js)) .world :global(.walker.mark.figure) { position: relative; inset: auto; width: 100%; margin: 0 auto; }
+    :global(html[data-motion='reduce']) .points, :global(html:not(.js)) .points { display: grid; gap: var(--s3); }
+    :global(html[data-motion='reduce']) .points li, :global(html:not(.js)) .points li { position: relative; left: auto !important; top: auto; width: auto; translate: none; text-align: left; padding-left: 3.5rem; }
+    :global(html[data-motion='reduce']) .points i, :global(html:not(.js)) .points i { left: 1.25rem; top: 50%; width: 2.5rem; height: 0.8rem; }
+    :global(html[data-motion='reduce']) .points span, :global(html:not(.js)) .points span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; padding: 0; }
+    :global(html[data-motion='reduce']) .options, :global(html:not(.js)) .options { display: flex; flex-wrap: wrap; gap: var(--s2); }
+    :global(html[data-motion='reduce']) .options li, :global(html:not(.js)) .options li { position: relative; left: auto; top: auto !important; translate: none; }
+    :global(html[data-motion='reduce']) .seq__note, :global(html:not(.js)) .seq__note { position: static; }
   }
 </style>

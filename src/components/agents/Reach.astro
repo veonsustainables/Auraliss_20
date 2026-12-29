@@ -49,16 +49,16 @@ const y = (i: number) => (i + 1) * 100 - 8;
   .z { text-align: right; }
   .who { position: absolute; top: 50%; translate: 0 -50%; z-index: 1; width: 9.5%; text-align: center; padding: 0.6em 0; border-radius: 0.25rem 1.1rem 0.25rem 1.1rem; background: var(--black); color: var(--white); font-size: clamp(1rem, 0.7rem + 0.8vw, 1.5rem); }
   .who--a { left: 0; } .who--z { right: 0; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .head .lead { font-size: var(--size-body); }
-    .board { height: 70svh; }
-    svg { display: none; }
-    .names { inset: 0; }
-    li { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; align-content: center; padding: 0 0 0 1rem; border-left: 2px solid var(--line); transition: border-color 0.5s; }
+  @media (max-width: 63.99rem) {
+    .head { display: grid; gap: var(--s3); }
+    .board { height: auto; }
+    svg, .who { display: none; }
+    .names { position: relative; inset: auto; grid-auto-rows: auto; gap: 1.5rem; }
+    li { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; align-content: start; padding: 0.1rem 0 0.2rem 1.15rem; border-left: 3px solid var(--line); transition: border-color 0.5s; }
     li[data-lit] { border-color: var(--turquoise); }
-    li h3 { text-align: left; order: -1; } li h3 a { padding: 0; }
+    li h3 { text-align: left; order: -1; font-size: 1.5rem; } li h3 a { display: flex; align-items: center; min-height: 2.75rem; padding: 0; }
+    li p { line-height: 1.4; } li p:empty { display: none; }
     .z { text-align: left; }
-    .who { display: none; }
   }
   :global(html[data-motion='reduce']) .reach .board, :global(html:not(.js)) .reach .board { min-height: 34rem; }
 </style>

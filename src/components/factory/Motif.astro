@@ -1,5 +1,5 @@
 ---
-/** Home: the whole idea in one picture. An existing machine, its sensors and unit, and the phone that shows the data. */
+/** Home, laptops: the whole idea in one picture. Phones show Chain.astro. An existing machine, its sensors and unit, and the phone that shows the data. */
 import '../../styles/sequences.css';
 import Device from './Device.astro';
 import Rig from './Rig.astro';
@@ -7,7 +7,7 @@ interface Props { class?: string; label: string; [attribute: string]: unknown }
 const { class: cls, label, ...rest } = Astro.props;
 ---
 
-<div {...rest} class:list={['motif', cls]} data-seq="motif" role="img" aria-label={label}>
+<div {...rest} class:list={['motif', 'only-wide', cls]} data-seq="motif" role="img" aria-label={label}>
   <svg viewBox="40 20 960 640" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
     <Rig />
     <path class="trace r-line" data-stream d="M485 130H800"></path>
@@ -21,5 +21,4 @@ const { class: cls, label, ...rest } = Astro.props;
   svg { width: min(100cqw, 150cqh); height: auto; aspect-ratio: 960 / 640; overflow: visible; }
   .packet { fill: var(--white); }
   .hand { position: absolute; left: calc(50% + min(100cqw, 150cqh) * 0.29); top: 50%; width: calc(min(100cqw, 150cqh) * 0.205); translate: 0 -50%; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .motif :global(.r-name) { display: none; } }
 </style>

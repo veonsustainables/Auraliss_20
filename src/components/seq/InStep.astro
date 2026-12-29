@@ -15,7 +15,7 @@ const layers = [{ id: 'twin', name: s.copy }, { id: 'real', name: s.real }];
 <section class="seq seq--pass instep" data-scene="silk" data-air='{"power":0.22,"silk":0.5}' data-seq="inStep">
   <div class="seq__hold">
     <div class="head"><h2>{s.title}</h2><p class="lead">{s.text}</p></div>
-    <div class="scope">
+    <div class="scope" data-picture>
       <i class="lock" aria-hidden="true"></i>
       <svg viewBox="-600 -235 1200 480" role="img" aria-label={`${s.real}. ${s.copy}.`}>
         {layers.map((l) => (
@@ -47,5 +47,9 @@ const layers = [{ id: 'twin', name: s.copy }, { id: 'real', name: s.real }];
   text { font-size: 25px; font-weight: 350; fill: var(--white); }
   .twin text { fill: var(--turquoise); }
   .lock { position: absolute; inset: -12% 8%; background: radial-gradient(closest-side, rgb(44 221 203 / 0.3), transparent); opacity: 0; pointer-events: none; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { svg { width: 192%; max-width: none; max-height: none; } text { font-size: 27px; } .scope { padding: 3rem 0 3.6rem; } .lock { inset: -20% -20%; } }
+  @media (max-width: 63.99rem) {
+    .head { display: grid; gap: var(--s3); }
+    svg { width: 192%; max-width: none; max-height: none; } text { font-size: 28px; }
+    .scope { padding: 3rem 0 3.6rem; } .lock { inset: -20% -20%; }
+  }
 </style>

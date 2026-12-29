@@ -43,7 +43,6 @@ const stems = existsSync(folder) ? readdirSync(folder).filter((f) => /\.(mp3|m4a
   .sound[aria-pressed='true'] i:nth-child(3) { transform: scaleY(1); }
   :global(.header[data-day]:not([data-menu-open])) .sound { box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.3); }
   :global(.header[data-day]:not([data-menu-open])) .sound[aria-pressed='true'] i { background: var(--black); }
-  @media (max-width: 24rem) { .slot { margin-right: -0.75rem; } }
 </style>
 
 <script>

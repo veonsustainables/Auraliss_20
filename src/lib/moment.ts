@@ -5,7 +5,6 @@
  * and what somebody does beside it is spread over that whole way. Nothing waits for a character.
  */
 import gsap from 'gsap';
-import { phone } from '../motion/tokens';
 import { walkWay } from '../data/moments';
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -18,8 +17,8 @@ export function wayAt(p: number) {
   return t < two.at ? mix(walkWay.from, one.to, glide((t - one.at) / one.over)) : mix(one.to, two.to, glide((t - two.at) / two.over));
 }
 
-/** Where the eye rests, as a share of the window height. On phones the steps beside a picture rest below it. */
-export const LINE = 0.5, LINE_BELOW = 0.76;
+/** Where the eye rests, as a share of the window height. */
+export const LINE = 0.5;
 
 /** How far a section that holds still (`data-track`) has come: 0 when it begins to hold, 1 when it goes on. */
 export function trackOf(track: Element) {
@@ -54,5 +53,5 @@ export function ease(value: number, speed: number, goal: number, quick: number, 
   return Math.abs(at - value) > most * dt ? [value + Math.sign(at - value) * most * dt, Math.sign(at - value) * most] : [at, v];
 }
 
-/** How many pixels are still to be scrolled until a step beside a picture rests: in the middle of the window, or on phones under the picture, at the lower edge of what holds still. */
-export const resting = (step: Element, small = matchMedia(phone).matches) => { const s = step.getBoundingClientRect(); return small ? s.bottom - (step.closest('.shot')?.querySelector<HTMLElement>('.shot__hold')?.offsetHeight ?? innerHeight) : s.top + s.height / 2 - innerHeight / 2; };
+/** How many pixels are still to be scrolled until a step beside a picture rests in the middle of the window. */
+export const resting = (step: Element) => { const s = step.getBoundingClientRect(); return s.top + s.height / 2 - innerHeight / 2; };

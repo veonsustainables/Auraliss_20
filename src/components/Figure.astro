@@ -1,7 +1,8 @@
 ---
 /**
  * The place of Ayam or Zyren beside a block of text: never over it, always at the same size. It scrolls with the text.
- * What they do there is written beside the text itself (`data-act`, an address in src/data/moments.ts). On phones they stand below the words or between them.
+ * What they do there is written beside the text itself (`data-act`, an address in src/data/moments.ts).
+ * On phones they are smaller and have a place of their own above or below the words, with one calm action: the first of the section, or `actSmall`.
  */
 import Mark from './Mark.astro';
 
@@ -9,8 +10,8 @@ interface Props {
   who: 'ayam' | 'zyren';
   /** The place from left to right on wide screens. */
   left?: string; right?: string;
-  /** The same on phones, beside a picture that stays in view. */
-  smallLeft?: string; smallRight?: string;
+  /** Phones: which of the actions of the section it is. */
+  actSmall?: string;
   /** A column of the layout is theirs. */
   column?: boolean;
   /** Inside a picture that stays in view while the words scroll, or in a box as high as the window. */
@@ -25,20 +26,19 @@ interface Props {
   id?: string;
   class?: string;
 }
-const { who, left, right, smallLeft, smallRight, column, held, from = 'back', after, grow, describe, id, class: cls } = Astro.props;
-const vars = Object.entries({ '--l': left, '--r': right, '--sl': smallLeft, '--sr': smallRight, '--grow': grow }).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}:${v}`).join(';');
+const { who, left, right, actSmall, column, held, from = 'back', after, grow, describe, id, class: cls } = Astro.props;
+const vars = Object.entries({ '--l': left, '--r': right, '--grow': grow }).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}:${v}`).join(';');
 ---
 
-<Mark actor={who} data-from={from} data-after={after ? '' : undefined} id={id} describe={describe} style={vars || undefined} class:list={['figure', `figure--${who}`, { 'figure--column': column, 'figure--held': held }, cls]} />
+<Mark actor={who} data-from={from} data-after={after ? '' : undefined} data-act-small={actSmall} id={id} describe={describe} style={vars || undefined} class:list={['figure', `figure--${who}`, { 'figure--column': column, 'figure--held': held }, cls]} />
 
 <style is:global>
   .mark.figure { --tall: calc(var(--stature) * var(--grow, 1)); position: absolute; left: var(--l, auto); right: var(--r, auto); height: var(--tall); width: calc(var(--stature) * var(--grow, 1) * 0.6); top: calc(50% + var(--floor) - 50svh - var(--tall)); }
   .mark.figure--ayam { --tall: calc(var(--stature) * var(--grow, 1) * var(--ayam)); width: calc(var(--stature) * var(--grow, 1) * 0.5); }
   .mark.figure--held { top: calc(var(--stand, var(--floor)) - var(--tall)); }
   .mark.figure--column { position: relative; align-self: center; top: calc(var(--floor) - 50svh - var(--tall) / 2); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .mark.figure { left: var(--sl, auto); right: var(--sr, auto); }
-    .mark.figure:not(.figure--held) { position: relative; inset: auto; order: 9; justify-self: center; align-self: end; margin: 0 auto; }
+  @media (max-width: 63.99rem) {
+    .mark.figure { position: relative; inset: auto; justify-self: center; align-self: end; margin: 0 auto; }
   }
   /* Without motion the still picture stands in the flow of the page. In a scene with `data-stay` it keeps its place. */
   :is(html[data-motion='reduce'], html:not(.js)) :not([data-stay]) > .mark.figure--held { position: relative; inset: auto; margin: 0 auto; }

@@ -23,5 +23,5 @@ import { site } from '../../data/site';
   .what::before { content: ''; display: inline-block; width: 0.42em; height: 0.42em; margin-right: 0.7em; border: solid var(--turquoise); border-width: 1.5px 1.5px 0 0; rotate: 45deg; translate: 0 -0.12em; }
   .dots { flex: 1; height: 1px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 2px, transparent 2px 8px); transform-origin: left; }
   .state { color: var(--turquoise); white-space: nowrap; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .wordmark { min-height: 80svh; } }
+  @media (max-width: 63.99rem) { .wordmark { min-height: 0; } .name { font-size: calc((100vw - 2 * var(--gutter)) * 0.187); } ul { width: 100%; font-size: 1.0625rem; gap: 0.6rem; } }
 </style>

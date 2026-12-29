@@ -29,6 +29,8 @@ export function near(el: HTMLElement) {
     ring.style.opacity = Math.min(1, found * 1.4).toFixed(3);
     ring.style.transform = `scale(${mix(2.8, 1, found).toFixed(3)})`;
   };
+  // On a phone the picture stands before the steps, so it tells both of them while it passes.
+  if (onPhone()) { scrub(el, (v) => { one = v * 2; draw(); }, { from: 'top 80%', to: 'bottom 52%', trigger: el }); return; }
   scrub(first!, (v) => { one = v; draw(); }, { from: 'top 80%', to: 'bottom 60%' });
   scrub(second!, (v) => { two = v; draw(); }, { from: 'top 70%', to: 'bottom 62%' });
 }
@@ -37,12 +39,28 @@ export function far(el: HTMLElement) {
   atEnd(() => { el.style.removeProperty('--lit'); el.style.removeProperty('--way'); });
   // The floor lights up while she steps back, and the way across it appears when it makes sense.
   const [first, second] = all(el.closest('.shot')!, '[data-steps] > *');
+  if (onPhone()) { scrub(el, (p) => { el.style.setProperty('--lit', mix(0, 1.25, part(p, 0, 0.6)).toFixed(3)); el.style.setProperty('--way', part(p, 0.45, 1).toFixed(3)); }, { from: 'top 70%', to: 'bottom 55%', trigger: el }); return; }
   scrub(first!, (p) => el.style.setProperty('--lit', mix(0, 1.25, p).toFixed(3)), { from: 'top 80%', to: 'bottom 60%' });
   scrub(second!, (p) => el.style.setProperty('--way', p.toFixed(3)), { from: 'top 70%', to: 'bottom 62%' });
 }
 
 /** What there is to do leaves Ayam as points of light. Each one arrives beside Zyren as a task card, and she ticks it off. */
 export function handoff(el: HTMLElement) {
+  if (onPhone()) {
+    // One card after the other arrives below him, and is ticked when it is there.
+    all(el, '.tasks li').forEach((card) => {
+      const line = card.querySelector<SVGPathElement>('path')!;
+      atEnd(() => { card.style.cssText = ''; card.dataset.done = ''; line.style.cssText = ''; });
+      scrub(card, (p) => {
+        const come = settle(part(p, 0, 0.6)), done = part(p, 0.62, 1);
+        card.style.opacity = mix(0.15, 1, come).toFixed(3);
+        card.style.transform = come >= 1 ? '' : `translateY(${((1 - come) * 24).toFixed(1)}px)`;
+        card.toggleAttribute('data-done', done > 0);
+        line.style.strokeDashoffset = (1.05 * (1 - soft(done))).toFixed(3);
+      }, { from: 'top 90%', to: 'top 48%' });
+    });
+    return;
+  }
   const hold = el.querySelector<HTMLElement>('.seq__hold')!, sender = el.querySelector<HTMLElement>('.sender')!, cards = all(el, '.tasks li'), lights = all(el, '.light'), ticks = cards.map((c) => ({ box: c.querySelector<SVGElement>('.tick')!, line: c.querySelector<SVGPathElement>('path')! })), words = captions(el), last = cards.length - 1, small = onPhone();
   /** Where each card's tick stands. Measured while the cards lie flat, because they unfold from there. */
   let places: { x: number; y: number }[] = [];

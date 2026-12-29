@@ -10,9 +10,9 @@ import { guardian } from '../../data/products';
 ---
 
 <Base title={pages.guardian.title} description={pages.guardian.summary} page="guardian" draft="src/data/pages.ts and src/data/products.ts">
-  <section class="shot shot--close" data-scene="hall" data-air='{"auraX":0.4,"auraY":0.42}'>
-    <div class="shot__view"><div class="shot__hold" data-hold><Bridge /></div></div>
-    <div class="shot__text" data-steps>
+  <section class="shot shot--close opening" data-scene="hall" data-air='{"auraX":0.4,"auraY":0.42}'>
+    <div class="shot__view loose"><div class="shot__hold loose" data-hold><Bridge /></div></div>
+    <div class="shot__text loose" data-steps>
       <div data-cue="{}">
         <h1 class="name-big name-big--long" data-reveal data-quiet>{pages.guardian.headline}</h1>
         <p class="lead" data-rise="0.4">{pages.guardian.summary}</p>
@@ -31,4 +31,6 @@ import { guardian } from '../../data/products';
 </Base>
 
 <style>
+  /* Phones: the name, the picture, then the words. */
+  @media (max-width: 63.99rem) { .opening { padding-top: calc(var(--header-h) + 2.5rem); } .step { order: 2; } }
 </style>

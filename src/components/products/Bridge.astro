@@ -15,6 +15,7 @@ const places = [
   { x: 600, y: 600, roof: 94, blocks: [[-0.36, 0.34, -0.36, 0.34, 94]] },
 ] as const;
 const YOU = { x: 450, y: 112 };
+const signs = { task: 'M4 4H16V16H4ZM7 10L9.4 12.4L13.4 7.6', order: 'M5 3H15V17H5ZM8 7H12M8 10H12M8 13H10.5', meeting: 'M3 5H17V16H3ZM3 9H17M7 3V6.5M13 3V6.5' };
 const spot = (p: { x: number; y: number }, u: number, v: number, h = 0) => ({ x: p.x + (u - v) * 56, y: p.y + (u + v) * 28 - h });
 const at = (p: { x: number; y: number }, u: number, v: number, h = 0) => { const s = spot(p, u, v, h); return `${s.x.toFixed(1)} ${s.y.toFixed(1)}`; };
 const ground = (p: { x: number; y: number }) => `M${at(p, -1, -1)}L${at(p, 1, -1)}L${at(p, 1, 1)}L${at(p, -1, 1)}Z`;
@@ -32,7 +33,7 @@ const way = stops.slice(1).flatMap((b, i) => { const a = stops[i]!, n = Math.rou
 const share = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
 ---
 
-<div class="view" data-seq="bridge">
+<div class="view only-wide" data-seq="bridge">
   <div class="stage" role="img" aria-label={picture.label}>
     <svg viewBox="0 0 900 720">
       {way.map((q) => <circle class="mark" data-mark cx={q.x.toFixed(1)} cy={q.y.toFixed(1)} r="2.4"></circle>)}
@@ -56,13 +57,38 @@ const share = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
     </svg>
     {places.map((p, i) => (
       <p class="card" data-card={i} style={`left:${share(p.x, 900)};top:${share(p.y - p.roof - 4, 720)}`}>
-        <svg viewBox="0 0 20 20"><path d={{ task: 'M4 4H16V16H4ZM7 10L9.4 12.4L13.4 7.6', order: 'M5 3H15V17H5ZM8 7H12M8 10H12M8 13H10.5', meeting: 'M3 5H17V16H3ZM3 9H17M7 3V6.5M13 3V6.5' }[picture.sent[i]!.kind]}></path></svg>{picture.sent[i]!.name}
+        <svg viewBox="0 0 20 20"><path d={signs[picture.sent[i]!.kind]}></path></svg>{picture.sent[i]!.name}
       </p>
     ))}
     <div class="sheet" style={`left:50%;top:${share(YOU.y, 720)}`}>
       <p>{picture.overview}</p>
       <ul>{picture.sent.map((s, i) => <li data-row={i}><b>{'ABCDE'[i]}</b><span>{s.name}</span><i>{s.status}</i></li>)}</ul>
     </div>
+  </div>
+  <p class="note">{guardian.note}</p>
+</div>
+
+<!-- Phones: one way down from you, and every company has a row of its own on it. -->
+<div class="reach only-phone" data-seq="reach">
+  <p class="you"><i aria-hidden="true"></i>{picture.you}</p>
+  <div class="ways" data-picture>
+    <i class="trunk" aria-hidden="true"></i><i class="pulse" aria-hidden="true"></i>
+    <ol aria-label={picture.overview}>
+      {places.map((p, i) => (
+        <li data-firm>
+          <svg class="house" viewBox={`${p.x - 116} ${p.y - 96} 232 170`} aria-hidden="true">
+            <path class="side" d={edge(p)}></path><path class="face" d={ground(p)}></path>
+            {p.blocks.map((b) => { const f = block(p, b); return <><path class="face face--left" d={f.left}></path><path class="face face--right" d={f.right}></path><path class="face" d={f.top}></path><path class="floors" d={f.lines}></path></>; })}
+            {people.map(([u, v]) => { const s = spot(p, u, v); return <g transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) scale(1.7)`}><path class="body" d="M-4.5 0V-9A4.5 4.5 0 0 1 4.5 -9V0Z"></path><circle class="head" cy="-18" r="4.2"></circle><g class="helper"><circle class="glow" cx="10" cy="-30" r="12"></circle><circle class="light" cx="10" cy="-30" r="5"></circle></g></g>; })}
+          </svg>
+          <div>
+            <b>{picture.company} {'ABCDE'[i]}</b>
+            <span data-sent><svg viewBox="0 0 20 20" aria-hidden="true"><path d={signs[picture.sent[i]!.kind]}></path></svg>{picture.sent[i]!.name}</span>
+            <em data-back>{picture.sent[i]!.status}</em>
+          </div>
+        </li>
+      ))}
+    </ol>
   </div>
   <p class="note">{guardian.note}</p>
 </div>
@@ -93,14 +119,25 @@ const share = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
   li { display: grid; grid-template-columns: 1.6rem 1fr auto; padding: 0.3rem 0; border-top: 1px solid var(--line); line-height: 1.25; }
   b { font-weight: 500; } i { font-style: normal; color: var(--turquoise); }
   .note { position: absolute; right: 0; bottom: 3svh; font-size: var(--size-small); color: var(--text-soft); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .view { height: 60svh; align-items: end; padding-bottom: 1.6rem; }
-    .stage { width: min(100%, 60svh); }
-    .long { display: none; } text { font-size: 32px; }
-    .card { padding: 0.28rem 0.5rem 0.28rem 0.4rem; gap: 0.3rem; font-size: 0.72rem; } .card svg { width: 0.85rem; height: 0.85rem; }
-    .sheet { width: 15.5rem; translate: -50% -78%; padding: 0.6rem 0.8rem 0.4rem; font-size: 0.78rem; } .sheet > p { font-size: 0.9rem; margin-bottom: 0.15rem; } li { padding: 0.16rem 0; }
-    .note { bottom: 0; left: var(--gutter); right: auto; font-size: 0.75rem; }
+  @media (max-width: 63.99rem) {
+    .reach { order: 1; display: grid; gap: 0; }
+    .you { display: flex; align-items: center; gap: 1rem; font-size: var(--size-heading); }
+    .you i { width: 1.25rem; height: 1.25rem; margin: 0 0.125rem; border-radius: 50%; background: var(--white); box-shadow: 0 0 0 0.4rem rgb(44 221 203 / 0.3), 0 0 1.6rem rgb(44 221 203 / 0.7); }
+    .ways { position: relative; padding-top: 0.5rem; }
+    .trunk { position: absolute; left: 0.7rem; top: 0; bottom: 3.9rem; width: 2px; background: var(--turquoise); transform-origin: 50% 0; }
+    .pulse { position: absolute; left: calc(0.7rem - 0.3rem); top: 0; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--white); opacity: 0; }
+    .reach li { position: relative; grid-template-columns: 6.75rem minmax(0, 1fr); align-items: center; gap: 0.75rem; padding: 0.9rem 0 0.9rem 2.1rem; border: 0; }
+    .reach li::before { content: ''; position: absolute; left: 0.7rem; top: 50%; width: 1.6rem; height: 2px; background: var(--turquoise); transform: scaleX(var(--way, 1)); transform-origin: 0 50%; }
+    .house { width: 100%; height: auto; overflow: visible; }
+    .reach div > b, .reach div > span, .reach div > em { display: flex; align-items: center; gap: 0.5rem; line-height: 1.4; }
+    .reach b { font-size: 1.125rem; }
+    .reach span svg { width: 1.25rem; height: 1.25rem; flex: none; }
+    .reach span path { fill: none; stroke: var(--turquoise); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .reach em { font-style: normal; color: var(--turquoise); }
+    .note { position: static; margin-top: var(--s3); font-size: var(--size-tag); }
   }
-  :global(html[data-motion='reduce']) .view, :global(html:not(.js)) .view { height: auto; padding: calc(var(--header-h) + 5rem) 0 var(--s5); }
-  :global(html[data-motion='reduce']) .note, :global(html:not(.js)) .note { position: static; justify-self: start; }
+  @media (min-width: 64rem) {
+    :global(html[data-motion='reduce']) .view, :global(html:not(.js)) .view { height: auto; padding: calc(var(--header-h) + 5rem) 0 var(--s5); }
+    :global(html[data-motion='reduce']) .note, :global(html:not(.js)) .note { position: static; justify-self: start; }
+  }
 </style>

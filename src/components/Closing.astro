@@ -20,5 +20,9 @@ const { title, text, label, href, act } = Astro.props;
   .words { display: grid; gap: var(--s4); justify-items: center; text-align: center; max-width: min(34rem, 66svh); }
   h2 { font-size: min(var(--size-title), 7.4svh); max-width: 14ch; }
   .lead { max-width: 24rem; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { [data-act] { align-content: center; gap: var(--s6); } }
+  @media (max-width: 63.99rem) {
+    .closing { min-height: 0; padding: calc(var(--space-section) * 1.35) var(--gutter); align-content: center; gap: var(--s5); }
+    .words { max-width: 30rem; }
+    h2 { font-size: var(--size-title); max-width: 16ch; }
+  }
 </style>

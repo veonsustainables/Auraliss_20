@@ -9,14 +9,24 @@ const nodes = hubs.flatMap(([x, y], h) => Array.from({ length: 7 }, (_, i) => { 
 // Each point cites its question, and some cite a point of another question.
 const links = [...nodes.map((n, i) => [i, -1 - n.h]), [2, 9], [1, 8], [5, 10], [8, 15], [12, 16], [9, 19], [13, 17], [3, 18]] as [number, number][];
 const at = (i: number) => (i < 0 ? { x: hubs[-1 - i]![0]!, y: hubs[-1 - i]![1]! } : nodes[i]!);
+// Phones: the three questions stand one below the other, and every point is large enough to see.
+const roll = dice(31), tall = [[250, 190], [520, 500], [230, 800]];
+const dots = tall.flatMap(([x, y], h) => Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * 6.283 + roll() * 0.6, r = 125 + roll() * 75; return { h, a, r, x: Math.round(x! + Math.cos(a) * r), y: Math.round(y! + Math.sin(a) * r * 0.8), s: 8 + roll() * 7 }; }));
+const ties = [...dots.map((n, i) => [i, -1 - n.h]), [1, 9], [2, 8], [7, 17], [0, 10], [6, 13], [11, 16]] as [number, number][];
+const on = (i: number) => (i < 0 ? { x: tall[-1 - i]![0]!, y: tall[-1 - i]![1]! } : dots[i]!);
 ---
 
 <section class="band graph" data-scene="silk" data-air='{"auraX":-0.3,"power":0.3}' data-seq="graph">
   <h2 data-reveal>{title}</h2>
-  <svg class="plot" viewBox="0 30 1000 370" aria-hidden="true">
+  <svg class="plot only-wide" viewBox="0 30 1000 370" data-flat="0.72" aria-hidden="true">
     {links.map(([a, b]) => <path class:list={['trace', 'trace--soft', { far: (a >= 0 && nodes[a]!.far) || (b >= 0 && nodes[b]!.far) }]} data-link={`${a},${b}`} d={`M${at(a).x} ${at(a).y}L${at(b).x} ${at(b).y}`}></path>)}
     {nodes.map((n) => <circle class:list={['dot', { far: n.far }]} data-node={`${n.h},${n.a.toFixed(3)},${n.r.toFixed(1)}`} cx={n.x} cy={n.y} r={n.s}></circle>)}
     {hubs.map(([x, y]) => <g class="hub"><circle cx={x} cy={y} r="17"></circle><circle class="core" cx={x} cy={y} r="6"></circle></g>)}
+  </svg>
+  <svg class="plot plot--tall only-phone" viewBox="0 0 760 1000" data-flat="0.8" aria-hidden="true">
+    {ties.map(([a, b]) => <path class="trace trace--soft" data-link={`${a},${b}`} d={`M${on(a).x} ${on(a).y}L${on(b).x} ${on(b).y}`}></path>)}
+    {dots.map((n) => <circle class="dot" data-node={`${n.h},${n.a.toFixed(3)},${n.r.toFixed(1)}`} cx={n.x} cy={n.y} r={n.s}></circle>)}
+    {tall.map(([x, y]) => <g class="hub"><circle cx={x} cy={y} r="44"></circle><circle class="core" cx={x} cy={y} r="16"></circle></g>)}
   </svg>
   <p class="seq__note" data-rise>{note}</p>
 </section>
@@ -27,5 +37,5 @@ const at = (i: number) => (i < 0 ? { x: hubs[-1 - i]![0]!, y: hubs[-1 - i]![1]! 
   .dot { fill: var(--turquoise-50); }
   .hub circle { fill: none; stroke: var(--turquoise); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .hub .core { fill: var(--white); stroke: none; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .graph { overflow-x: clip; } svg { width: 128%; margin-left: -14%; } .far { display: none; } .dot { r: 7px; } .hub circle { r: 24px; } .hub .core { r: 10px; } }
+  @media (max-width: 63.99rem) { .graph { overflow-x: clip; padding-bottom: var(--space-section); gap: var(--s4); } svg.plot--tall { max-height: none; width: min(100%, 22rem); margin-inline: auto; } .plot--tall .trace { stroke-width: 1.25; } }
 </style>

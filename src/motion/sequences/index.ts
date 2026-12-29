@@ -13,6 +13,7 @@ import * as lists from './lists';
 const makers: Record<string, (el: HTMLElement) => void> = { ...home, ...work, ...cast, ...notes, ...factory, ...products, ...services, ...agents, ...lists };
 
 export default function sequences() {
-  document.querySelectorAll<HTMLElement>('[data-seq]').forEach((el) => makers[el.dataset.seq!]?.(el));
+  // A picture that this layout does not show has no box, and nothing in it has to move.
+  document.querySelectorAll<HTMLElement>('[data-seq]').forEach((el) => { if ([el, ...el.children].some((e) => e.getClientRects().length)) makers[el.dataset.seq!]?.(el); });
   return finish;
 }

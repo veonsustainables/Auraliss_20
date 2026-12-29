@@ -8,7 +8,7 @@ const f = twin.futures, ends = [50, 150, 250, 350];
 <section class="seq seq--pass futures" data-scene="still" data-air='{"auraX":0.6}' data-seq="futures">
   <div class="seq__hold">
     <div class="head"><h2>{f.title}</h2><p class="lead">{f.text}</p></div>
-    <div class="tree">
+    <div class="tree" data-picture>
       <p class="now">{f.now}</p>
       <svg viewBox="0 0 700 400" preserveAspectRatio="none" aria-hidden="true">
         {ends.map((y, i) => <path class:list={['trace', i === f.chosen ? 'trace--strong' : 'trace--soft', 'way']} d={`M0 200H120C330 200 ${300 + (i % 2) * 70} ${y} 700 ${y}`}></path>)}
@@ -29,5 +29,9 @@ const f = twin.futures, ends = [50, 150, 250, 350];
   li[data-chosen] { color: var(--turquoise); opacity: 1; }
   .way:not(.trace--strong) { opacity: 0.35; }
   .node { display: none; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .tree { grid-template-columns: 24vw minmax(0, 1fr); gap: var(--s2) var(--s3); height: 46svh; } .now { grid-column: 1 / 3; } svg { grid-row: 2; } ul { grid-row: 2; } .tree { grid-template-rows: auto minmax(0, 1fr); } li { font-size: 1.35rem; } }
+  @media (max-width: 63.99rem) {
+    .head { display: grid; gap: var(--s3); }
+    .tree { grid-template-columns: 24vw minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: var(--s2) var(--s3); height: 23rem; margin-top: var(--s2); }
+    .now { grid-column: 1 / 3; } svg { grid-row: 2; } ul { grid-row: 2; } li { font-size: 1.4rem; }
+  }
 </style>

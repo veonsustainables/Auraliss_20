@@ -48,5 +48,13 @@ const arc = (i: number) => `M${point(i * 120 - 54, R)}A${R} ${R} 0 0 1 ${point(i
   .centre { position: absolute; inset: 0; display: grid; place-items: center; }
   .centre span { grid-area: 1 / 1; font-size: var(--size-title); font-weight: var(--weight-display); letter-spacing: -0.03em; opacity: 0; transition: opacity var(--t-ui), transform var(--t-ui) var(--ease-settle); transform: scale(0.92); }
   .centre span[data-active] { opacity: 1; transform: none; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .dial { height: 86svh; } .seq__hold { height: 76svh; grid-template-columns: minmax(0, 1fr); } .face { order: -1; width: min(70vw, 36svh); margin-top: var(--s4); } ol { grid-template-areas: 'one'; } li { grid-area: one; opacity: 0; } .words { gap: var(--s4); } :global(html[data-motion='reduce']) ol { grid-template-areas: none; } :global(html[data-motion='reduce']) li { grid-area: auto; opacity: 1; } }
+  @media (max-width: 63.99rem) {
+    .face { order: -1; width: min(78%, 19rem); margin-top: 1.5rem; }
+    .words { gap: var(--s4); }
+    ol { gap: 1.35rem; }
+    li { opacity: 0.62; padding-left: 1.1rem; border-left: 3px solid var(--line); transition: opacity var(--t-ui), border-color var(--t-ui); }
+    li[data-active] { border-color: var(--turquoise); }
+    h3 { margin-bottom: 0.2rem; }
+    .words { display: contents; } .words h2 { order: -2; }
+  }
 </style>

@@ -41,6 +41,8 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
                   <svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
                 </button>
                 <ul class="submenu" id={`drop-${item.label.toLowerCase()}`}>
+                  <!-- Phones: the word itself opens the list, so the page behind it has a row of its own. -->
+                  <li class="only-phone"><a class="submenu-link" href={link(item.href)} aria-current={current(item.href)}><span>All {item.label.toLowerCase()}</span></a></li>
                   {item.children.map((child) => (
                     <li>
                       <a class="submenu-link" href={link(child.href)} aria-current={current(child.href)}>
@@ -102,7 +104,7 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
   /* Reading progress. */
   .progress { position: absolute; inset: auto 0 0; height: 1px; opacity: 0; transition: opacity var(--t-ui); }
   .header[data-scrolled] .progress { opacity: 1; }
-  .progress i { position: absolute; inset: 0; background: var(--turquoise); transform: scaleX(var(--progress, 0)); transform-origin: left; }
+  .progress i { position: absolute; inset: 0; background: var(--turquoise); transform: scaleX(0); transform-origin: left; }
   .brand { display: inline-flex; align-items: center; min-height: 2.75rem; }
 
   .list { display: flex; align-items: center; gap: var(--s4); font-size: var(--size-small); font-weight: 350; }
@@ -136,7 +138,7 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
   .menu-button path { transition: d var(--t-ui) var(--ease-settle); }
   .menu-button[aria-expanded='true'] path { d: path('M5 2L17 14M5 14L17 2'); }
 
-  @media (min-width: 62rem) {
+  @media (min-width: 64rem) {
     .submenu {
       position: absolute;
       top: 100%;
@@ -159,36 +161,54 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
     @media (hover: hover) { .item:hover:not([data-shut]) .submenu { visibility: visible; opacity: 1; clip-path: inset(0); transition-delay: 0s; } }
   }
 
-  @media (max-width: 61.99rem) {
-    .menu-button { display: inline-flex; }
+  /* Phones and tablets: a low bar with the name, the sound and the menu. The menu covers the whole screen. */
+  @media (max-width: 63.99rem) {
+    .header { --gutter: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right)); padding-top: env(safe-area-inset-top); gap: var(--s2); }
+    /* A blur over the whole width costs a phone too much while it scrolls. */
+    .header::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(0 0 0 / 0.97); }
+    .header[data-day]::before { background: rgb(234 252 250 / 0.97); }
+    .menu-button { display: inline-flex; gap: 0.7rem; min-height: 2.75rem; padding: 0 0.25rem 0 0.75rem; }
     .nav {
       position: fixed;
-      inset: 0;
+      inset: 0 0 auto;
+      height: 100vh;
+      height: 100dvh;
       z-index: -1;
-      padding: calc(var(--header-h) + var(--s4)) var(--gutter) var(--s5);
+      padding: calc(var(--header-h) + var(--s2)) var(--gutter) calc(var(--s4) + env(safe-area-inset-bottom));
       background: var(--black);
       overflow-y: auto;
       overscroll-behavior: contain;
       visibility: hidden;
       opacity: 0;
-      transition: opacity var(--t-ui) var(--ease-settle), visibility 0s var(--t-ui);
+      transition: opacity 0.3s, visibility 0s 0.3s;
     }
     .header[data-menu-open] .nav { visibility: visible; opacity: 1; transition-delay: 0s; }
     .header[data-menu-open]::before { opacity: 0; }
-    .list { flex-direction: column; align-items: stretch; gap: 0; }
-    .item { display: block; padding: var(--s3) 0; border-bottom: 1px solid var(--line-soft); }
-    .link { font-size: 1.75rem; font-weight: var(--weight-display); letter-spacing: -0.02em; }
-    .toggle { display: none; }
-    .submenu-link { padding: var(--s2) 0 var(--s2) var(--s3); border-left: 1px solid var(--line); border-radius: 0; font-size: 1.125rem; }
-    .item--cta { border: 0; padding-top: var(--s4); }
-    .item--cta .link { font-size: 1.125rem; font-weight: var(--weight-strong); letter-spacing: 0; min-height: 3rem; }
+    .list { flex-direction: column; align-items: stretch; gap: 0; max-width: 36rem; margin: 0 auto; min-height: 100%; }
+    .item { display: grid; grid-template: auto 0fr / minmax(0, 1fr) auto; border-bottom: 1px solid var(--line-soft); transition: grid-template-rows 0.4s var(--ease-settle); }
+    .link { min-height: 3.5rem; font-size: 1.625rem; font-weight: var(--weight-display); letter-spacing: -0.02em; }
+    .link::after { display: none; }
+    .link:is([aria-current], [data-inside]) { color: var(--turquoise); }
+    .toggle { width: 2.75rem; height: 3.5rem; margin-right: -0.75rem; color: var(--turquoise); }
+    .toggle svg { width: 1rem; height: auto; }
+    /* The list opens under its word. Closed, the keyboard passes over it. */
+    .submenu { grid-column: 1 / -1; min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s 0.4s; }
+    .item[data-open] { grid-template-rows: auto 1fr; }
+    .item[data-open] .submenu { visibility: visible; transition-delay: 0s; }
+    .submenu > :last-child { padding-bottom: var(--s3); }
+    .submenu-link { min-height: 3.25rem; align-content: center; gap: 0.1rem; padding: 0.4rem 0 0.4rem var(--s3); border-left: 1px solid var(--line-strong); border-radius: 0; font-size: 1.0625rem; font-weight: 400; }
+    .submenu-link small { font-size: 0.875rem; font-weight: 300; }
+    .submenu-link[aria-current] { border-left-width: 3px; }
+    .item--cta { border: 0; margin-top: auto; padding-top: var(--s4); display: block; }
+    .item--cta .link { width: 100%; justify-content: center; font-size: 1.0625rem; font-weight: var(--weight-strong); letter-spacing: 0; min-height: 3.25rem; }
+    .item--cta .link:is([aria-current]) { color: var(--black); }
   }
 </style>
 
 <script>
-  import { lockScroll } from '../motion/site';
+  import { coverStage, lockScroll } from '../motion/site';
 
-  const wide = matchMedia('(min-width: 62rem)');
+  const wide = matchMedia('(min-width: 64rem)');
 
   /** Hover and focus open a submenu in CSS. `data-open` is a tap or a click, and `data-shut` keeps it closed after Escape although the pointer is still there. */
   function setDrop(item: HTMLElement, open: boolean, shut = false) {
@@ -208,6 +228,10 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
     button.querySelector('[data-menu-label]')!.textContent = open ? 'Close' : 'Menu';
     document.querySelectorAll('main, footer').forEach((el) => el.toggleAttribute('inert', open));
     lockScroll(open);
+    coverStage(open);
+    if (!open) closeDrops();
+    // On a phone the list of the page you are on is open already.
+    else if (!wide.matches) { const here = header.querySelector<HTMLElement>('[data-drop]:has([data-inside], [aria-current])'); if (here) setDrop(here, true); header.querySelector('[data-nav]')!.scrollTop = 0; }
   }
   const menuOpen = () => document.querySelector('[data-header]')?.hasAttribute('data-menu-open') ?? false;
 
@@ -236,12 +260,14 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
     const target = event.target as Element;
     if (target.closest('[data-menu-button]')) return setMenu(!menuOpen());
     const item = target.closest<HTMLElement>('[data-drop]'), open = item?.hasAttribute('data-open') ?? false;
-    if (item && target.closest('[data-drop-button]')) setDrop(item, !open, open);
+    // In the menu of a phone the whole row opens and closes its list.
+    if (item && !wide.matches && target.closest('.link')) { event.preventDefault(); event.stopPropagation(); setDrop(item, !open); }
+    else if (item && target.closest('[data-drop-button]')) setDrop(item, !open, open);
     // The first tap on the word shows its pages, the second one goes there.
     else if (item && wide.matches && touch && !open && target.closest('.link')) { event.preventDefault(); event.stopPropagation(); setDrop(item, true); }
     else if (item && target.closest('a')) setDrop(item, false, true);
     closeDrops(item);
-    if (menuOpen() && target.closest('[data-nav] a')) setMenu(false);
+    if (menuOpen() && !event.defaultPrevented && target.closest('[data-nav] a')) setMenu(false);
   }, { capture: true });
 
   document.addEventListener('keydown', (event) => {
@@ -256,13 +282,21 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
     }
   });
 
+  /** Where the light sections are. The page is measured when its height changes and never while it scrolls: that would make the browser lay it out once more for every picture. */
+  let days: { top: number; bottom: number }[] = [], way = 1;
+  const measure = () => {
+    days = [...document.querySelectorAll('[data-ground="light"]')].map((el) => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY }; });
+    way = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    onScroll();
+  };
   const onScroll = () => {
-    const header = document.querySelector<HTMLElement>('[data-header]');
-    header?.toggleAttribute('data-scrolled', scrollY > 24);
-    header?.toggleAttribute('data-day', [...document.querySelectorAll('[data-ground="light"]')].some((el) => { const r = el.getBoundingClientRect(); return r.top < 10 && r.bottom > 60; }));
-    header?.style.setProperty('--progress', String(Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight))));
+    const header = document.querySelector<HTMLElement>('[data-header]'), y = scrollY;
+    header?.toggleAttribute('data-scrolled', y > 24);
+    header?.toggleAttribute('data-day', days.some((d) => d.top < y + 10 && d.bottom > y + 60));
+    header?.querySelector<HTMLElement>('.progress i')?.style.setProperty('transform', `scaleX(${Math.min(1, y / way).toFixed(4)})`);
   };
   addEventListener('scroll', onScroll, { passive: true });
+  const grown = new ResizeObserver(measure);
   wide.addEventListener('change', () => { setMenu(false); closeDrops(); });
 
   // The header stays when the page changes. Only the mark of the current page is taken from the new one.
@@ -280,5 +314,5 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
     if (menuOpen()) setMenu(false);
   });
 
-  document.addEventListener('astro:page-load', onScroll);
+  document.addEventListener('astro:page-load', () => { grown.disconnect(); grown.observe(document.body); measure(); });
 </script>

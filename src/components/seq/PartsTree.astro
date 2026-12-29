@@ -36,5 +36,12 @@ const { title, root, branches } = ayam.tree;
   .chip { width: fit-content; padding: 0.25rem 1rem; border-radius: 0.25rem 0.9rem 0.25rem 0.9rem; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-strong); font-size: var(--size-body); line-height: 1.5; }
   .chip--root { background: var(--turquoise); color: var(--black); font-weight: var(--weight-strong); box-shadow: none; }
   .chip--leaf { color: var(--text-soft); box-shadow: inset 0 0 0 1px var(--line); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .tree-band { grid-template-columns: minmax(0, 1fr); min-height: 0; } }
+  @media (max-width: 63.99rem) {
+    .tree-band { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .tree > ul, ul ul { margin-left: 1.1rem; }
+    .tree { --up: 13.5rem; }
+    /* The leaves of the second branch reach back to their neighbour only. */
+    .tree > ul > li + li ul .stem { top: -0.2rem; height: 1.95rem; }
+    .tree > ul > li + li ul li + li .stem { top: -1.75rem; height: 3.5rem; }
+  }
 </style>

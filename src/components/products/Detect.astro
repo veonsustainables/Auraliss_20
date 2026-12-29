@@ -11,7 +11,7 @@ const still = [[1, 35.4, 20, 56.9], [23.2, 58.5, 20.7, 36.1], [26.2, 43.7, 13.8,
 
 <section class="seq seq--turns detect" style="--room: 68svh" data-scene="studio" data-air='{"auraX":0.12,"auraY":0,"auraR":0.34,"power":0.6}' data-seq="detect">
   <div class="seq__hold">
-    <div class="captions">
+    <div class="captions loose">
       <div data-active>
         <h1 class="name-big" data-reveal>{pages.eidos.headline}</h1>
         <p class="lead" data-rise="0.4">{pages.eidos.summary}</p>
@@ -20,7 +20,7 @@ const still = [[1, 35.4, 20, 56.9], [23.2, 58.5, 20.7, 36.1], [26.2, 43.7, 13.8,
       {e.steps.map((s) => <div><h2>{s.title}</h2><p class="lead">{s.text}</p></div>)}
     </div>
     <p class="count" aria-hidden="true"><b data-count>7</b> of 7 found</p>
-    <div class="scene">
+    <div class="scene" data-picture>
       <Mark actor="goods" class="goods" ask={{ yaw: -4, step: 7 }} describe />
       <ol class="boxes">{e.things.map((t, i) => <li style={`left:${still[i]![0]}%;top:${still[i]![1]}%;width:${still[i]![2]}%;height:${still[i]![3]}%`} data-on><span>{t}</span></li>)}</ol>
       <i class="finder" aria-hidden="true"><b></b></i>
@@ -51,15 +51,31 @@ const still = [[1, 35.4, 20, 56.9], [23.2, 58.5, 20.7, 36.1], [26.2, 43.7, 13.8,
   html:not([data-motion='reduce']) [data-alive] .finder b { animation: scan 1.6s ease-in-out infinite alternate; }
   @keyframes scan { from { background-position: 0 100%; } to { background-position: 0 0; } }
   .seq__note { align-self: end; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .goods { width: 100%; bottom: 20svh; height: 34svh; }
-    .seq__note { max-width: none; }
-    .count { top: auto; bottom: 7.5svh; right: auto; left: 0; }
-    li span { font-size: 0.75rem; padding: 0.1em 0.45em; }
-    .finder { background-size: 0.9rem 2px, 2px 0.9rem, 0.9rem 2px, 2px 0.9rem, 0.9rem 2px, 2px 0.9rem, 0.9rem 2px, 2px 0.9rem; }
-    .captions .lead { font-size: var(--size-body); }
+  @media (max-width: 63.99rem) {
+    /* The name, how it looks, the shelves with the seven things, how many it has found, and what that is good for. */
+    .detect { padding-top: calc(var(--header-h) + 2.5rem); }
+    .captions > * { max-width: none; }
+    .captions > :nth-child(3) { order: 3; }
+    .scene { position: relative; order: 1; height: clamp(27rem, 62svh, 36rem); }
+    .goods { width: 100%; bottom: 1.75rem; height: calc(100% - 3.5rem); }
+    .count { position: static; order: 2; }
+    .seq__note { order: 4; max-width: none; }
+    li span { font-size: var(--size-tag); padding: 0.1em 0.5em; }
+    /* The bearing stands under the crate, so its name hangs below it. */
+    li:nth-child(7) span { bottom: auto; top: 100%; border-radius: 0 0 0.6rem 0.15rem; }
+    .finder { background-size: 1.1rem 2px, 2px 1.1rem, 1.1rem 2px, 2px 1.1rem, 1.1rem 2px, 2px 1.1rem, 1.1rem 2px, 2px 1.1rem; }
   }
-  :global(html[data-motion='reduce']) .scene, :global(html:not(.js)) .scene { position: relative; inset: auto; aspect-ratio: 1550 / 533; width: min(100%, 70rem); margin-top: var(--s5); }
-  :global(html[data-motion='reduce']) .goods, :global(html:not(.js)) .goods { inset: 0; width: 100%; height: 100%; }
+  @media (min-width: 64rem) {
+    :global(html[data-motion='reduce']) .scene, :global(html:not(.js)) .scene { position: relative; inset: auto; aspect-ratio: 1550 / 533; width: min(100%, 70rem); margin-top: var(--s5); }
+    :global(html[data-motion='reduce']) .goods, :global(html:not(.js)) .goods { inset: 0; width: 100%; height: 100%; }
+  }
   :global(html[data-motion='reduce']) :is(.count, .finder), :global(html:not(.js)) :is(.count, .finder) { display: none; }
+  /* Phones without motion: the still picture, and the names below it. */
+  @media (max-width: 63.99rem) {
+    :global(html[data-motion='reduce']) .scene, :global(html:not(.js)) .scene { height: auto; display: grid; gap: var(--s4); }
+    :global(html[data-motion='reduce']) .goods, :global(html:not(.js)) .goods { position: relative !important; bottom: auto; height: auto; aspect-ratio: 1550 / 533; }
+    :global(html[data-motion='reduce']) .boxes, :global(html:not(.js)) .boxes { display: flex; flex-wrap: wrap; gap: var(--s2); }
+    :global(html[data-motion='reduce']) .boxes li, :global(html:not(.js)) .boxes li { position: static; width: auto !important; height: auto !important; border: 0; box-shadow: none; }
+    :global(html[data-motion='reduce']) .boxes li span, :global(html:not(.js)) .boxes li span { position: static; display: block; border-radius: 0.15rem 0.6rem 0.15rem 0.6rem; }
+  }
 </style>

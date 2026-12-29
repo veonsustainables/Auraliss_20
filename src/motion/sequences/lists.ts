@@ -293,7 +293,8 @@ export function ground(el: HTMLElement) {
   const undo = names.map((a, i) => { const on = choose(i); a.addEventListener('pointerenter', on); a.addEventListener('focus', on); a.addEventListener('pointerleave', off); a.addEventListener('blur', off); return () => { a.removeEventListener('pointerenter', on); a.removeEventListener('focus', on); a.removeEventListener('pointerleave', off); a.removeEventListener('blur', off); }; });
   atEnd(() => { undo.forEach((f) => f()); off(); blocks.forEach((b) => b.style.removeProperty('--up')); names.forEach((a) => { a.dataset.lit = ''; }); });
   scrub(el, (p) => { lit = part(p, 0.04, 0.86) * n; names.forEach((a, i) => a.toggleAttribute('data-lit', lit > i + 0.35)); });
-  alive(el, (_, dt) => blocks.forEach((b, i) => {
+  // On a phone the names themselves are the blocks, and the drawing is not there.
+  if (!onPhone()) alive(el, (_, dt) => blocks.forEach((b, i) => {
     const goal = settle(part(lit, i, i + 1)) * (chosen < 0 ? 0.55 : chosen === i ? 1 : 0.22);
     if (Math.abs(goal - up[i]!) < 0.0005) return;
     up[i] = up[i]! + (goal - up[i]!) * (1 - Math.exp(-dt * 8));

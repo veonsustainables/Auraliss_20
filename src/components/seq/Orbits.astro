@@ -8,7 +8,7 @@ const { title, ayam, zyren } = products.orbits, rings = [0, 1, 2];
 <section class="seq seq--pass orbits" data-scene="silk" data-air='{"auraX":0,"power":0.35}' data-seq="orbits">
   <div class="seq__hold">
     <h2>{title}</h2>
-    <div class="sky">
+    <div class="sky" data-picture>
       {([['ayam', 'Ayam', ayam], ['zyren', 'Zyren', zyren]] as const).map(([who, name, words]) => (
         <div class="system" data-who={who}>
           {rings.map((i) => <i class="ring" style={`--i:${i}`} aria-hidden="true"></i>)}
@@ -34,5 +34,20 @@ const { title, ayam, zyren } = products.orbits, rings = [0, 1, 2];
   li:nth-child(1) { transform: translate(calc(var(--way) * var(--unit) * 1.2), calc(var(--unit) * -0.7)); }
   li:nth-child(2) { transform: translate(calc(var(--way) * var(--unit) * 2.1), calc(var(--unit) * 0.55)); }
   li:nth-child(3) { transform: translate(calc(var(--way) * var(--unit) * 0.9), calc(var(--unit) * 1.55)); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .sky { --flat: 0.82; --unit: min(11.5vw, 7svh); height: 50svh; } .core { font-size: 1.35rem; } }
+  @media (max-width: 63.99rem) {
+    /* Two circles, one below the other. They come together until they share what is in the middle. */
+    .sky { height: auto; display: grid; justify-items: center; }
+    .system, .system[data-who='zyren'] { position: relative; left: auto; top: auto; transform: none; width: min(78vw, 19rem); aspect-ratio: 1; display: grid; align-content: center; justify-items: center; gap: 0.8rem; }
+    .system[data-who='zyren'] { margin-top: -4.5rem; }
+    .system[data-who='ayam'] { padding-bottom: 2.5rem; } .system[data-who='zyren'] { padding-top: 2.5rem; }
+    .ring, .system .ring { inset: calc(var(--i) * 0.85rem); width: auto; height: auto; }
+    .ring { opacity: calc(1 - var(--i) * 0.34); }
+    .ring::after { content: ''; position: absolute; left: 50%; top: 0; width: 0.6rem; height: 0.6rem; margin: -0.3rem; border-radius: 50%; background: var(--turquoise); }
+    .system[data-who='zyren'] .ring::after { background: var(--white); }
+    .system .ring:nth-child(1) { rotate: 20deg; } .system .ring:nth-child(2) { rotate: 140deg; } .system .ring:nth-child(3) { rotate: 255deg; }
+    .system[data-who='zyren'] .ring:nth-child(1) { rotate: 160deg; } .system[data-who='zyren'] .ring:nth-child(2) { rotate: 60deg; }
+    .core { position: relative; translate: none; font-size: 1.75rem; }
+    .system ul { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; max-width: 15rem; }
+    .system li { position: relative; translate: none; transform: none; padding: 0.35em 0.9em; font-size: 1rem; }
+  }
 </style>

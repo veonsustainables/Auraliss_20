@@ -3,14 +3,16 @@
  * An ordinary machine that a factory already has: a pump with its motor, a tank and pipes, as a clean drawing.
  * It is a group for use inside an <svg>, 640 wide and 390 high. Sensors sit on the points in `spots`.
  */
+import { uid } from '../../lib/uid';
+const tank = uid('tank');
 ---
 
 <g class="machine-drawing">
   <path class="m-ground" d="M0 390H640"></path>
   <!-- Tank -->
   <path class="m-body" d="M30 128C30 98 150 98 150 128V338C150 356 30 356 30 338Z"></path>
-  <clipPath id="tank-inside"><path d="M34 130C34 104 146 104 146 130V336C146 351 34 351 34 336Z"></path></clipPath>
-  <g clip-path="url(#tank-inside)"><rect class="m-level" data-level x="30" y="226" width="120" height="140"></rect></g>
+  <clipPath id={tank}><path d="M34 130C34 104 146 104 146 130V336C146 351 34 351 34 336Z"></path></clipPath>
+  <g clip-path={`url(#${tank})`}><rect class="m-level" data-level x="30" y="226" width="120" height="140"></rect></g>
   <path class="m-line" d="M30 128C30 142 150 142 150 128M44 350V390M136 350V390M36 390H56M124 390H144"></path>
   <!-- Pipes -->
   <path class="m-pipe" d="M150 300H246M290 246V104Q290 90 304 90H640"></path>

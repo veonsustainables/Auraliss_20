@@ -21,7 +21,7 @@ import { zyren } from '../../data/products';
         <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/products/ayam')}>Meet Ayam</a></div>
       </div>
     </div>
-    <div class="shot__view"><div class="shot__hold" data-hold data-stay><Figure who="zyren" left="calc(50% - var(--stature) * 0.4)" smallLeft="calc(50% - var(--stature) * 0.4)" held describe /></div></div>
+    <div class="shot__view"><div class="shot__hold" data-hold data-stay><Figure who="zyren" left="calc(50% - var(--stature) * 0.4)" held describe /></div></div>
   </section>
 
   <Walk />
@@ -49,5 +49,11 @@ import { zyren } from '../../data/products';
   .rule h2 { max-width: 10ch; }
   /* The rows end where she stands. */
   .day { padding-right: calc(var(--gutter) * 0.6 + var(--stature) * 0.6 + 2vw); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .day { display: grid; padding-right: var(--gutter); } .day :global(.figure) { margin-top: var(--s5); } .day :global(.moving) { order: 10; margin-top: 0; } .rule { min-height: 0; } }
+  @media (max-width: 63.99rem) {
+    .first { min-height: 100svh; align-content: center; padding-top: calc(var(--header-h) + var(--s3)); }
+    .first .shot__view { order: -1; }
+    .day { display: grid; gap: var(--s4); padding-right: var(--gutter); }
+    .day :global(.moving) { margin-top: 0; }
+    .rule { min-height: 0; gap: var(--s4); }
+  }
 </style>

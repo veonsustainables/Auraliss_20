@@ -1,0 +1,28 @@
+---
+/** Phones: the picture of Motif.astro standing up. The machine with its sensors, the unit above it, and the line that runs down to the app. */
+import App from './App.astro';
+import Rig from './Rig.astro';
+interface Props { class?: string; label: string }
+const { class: cls, label } = Astro.props;
+const bits = [[560, 130], [715, 300], [715, 500], [610, 672]];
+---
+
+<div class:list={['chain', 'only-phone', cls]} data-seq="motif" role="img" aria-label={label}>
+  <svg viewBox="50 20 690 676" aria-hidden="true">
+    <Rig labels={false} />
+    <text class="unit" x="502" y="110">AURALISS unit</text>
+    <path class="trace r-line" data-stream d="M485 130H715V664H600V696"></path>
+    <g>{bits.map(([x, y]) => <rect class="packet" x="-8" y="-8" width="16" height="16" rx="5" transform={`translate(${x} ${y})`}></rect>)}</g>
+  </svg>
+  <div class="hand"><App view={0} short /></div>
+</div>
+
+<style>
+  .chain { width: 100%; max-width: 27rem; margin-inline: auto; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .packet { fill: var(--white); }
+  .unit { font: 400 28px var(--font); fill: var(--turquoise-25); }
+  .chain :global(.r-text--unit) { display: none; }
+  /* The sensors stay as large as a fingertip can see. */
+  .chain :global([data-puck]) { scale: 1.6; }
+</style>

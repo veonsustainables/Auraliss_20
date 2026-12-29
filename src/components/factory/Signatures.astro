@@ -31,7 +31,7 @@ const SPAN: Record<string, number> = { vibration: 7, temperature: 26, pressure: 
   .name p { max-width: 24rem; color: var(--text-soft); line-height: 1.4; opacity: calc(var(--on) * 2 - 1); height: calc(3.1em * var(--on)); overflow: clip; }
   svg { width: 100%; height: calc(100% - 1.6rem * var(--on)); overflow: visible; }
   .trace { stroke-width: 2; opacity: calc(0.4 + 0.6 * var(--on)); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { li { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 0; padding-top: 0.4rem; } .name p { height: calc(2.9em * var(--on)); } }
+  @media (max-width: 63.99rem) { li { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 0; padding-top: 0.4rem; } .name p { height: calc(2.9em * var(--on)); } }
   :global(html[data-motion='reduce']) .signatures li, :global(html:not(.js)) .signatures li { --on: 0.45; flex: none; height: 9rem; }
   :global(html[data-motion='reduce']) .signatures .name p, :global(html:not(.js)) .signatures .name p { opacity: 1; height: auto; }
 </style>

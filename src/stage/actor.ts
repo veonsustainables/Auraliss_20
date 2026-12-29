@@ -13,8 +13,6 @@ import type { Surroundings } from './shared/materials';
 /** A block of text, and what somebody does beside it. */
 export interface Block {
   el: HTMLElement; moment: Moment;
-  /** Phones: it rests below the picture. */
-  below: boolean;
   /** The section that holds still around it, and for texts that take turns there: from where to where it is its turn, 0 to 1. */
   track?: HTMLElement; span?: readonly [number, number];
 }
@@ -90,6 +88,8 @@ export abstract class Actor {
 export abstract class Machine extends Actor {
   private entered = false;
   private room = new Spring(1, 1.6, 1);
+  /** The size of the place it stands in, in pixels. */
+  protected readonly place = { w: 1, h: 1 };
 
   /** The width in metres that must fit on a narrow screen. A machine that opens needs more. */
   protected fit(_ask: Direction) { return this.width; }
@@ -112,6 +112,7 @@ export abstract class Machine extends Actor {
     const need = view.narrow ? this.fit(this.ask) : this.width;
     if (!this.entered) this.room.set(need);
     const width = this.room.to(need, view.dt);
+    this.place.w = rect.width; this.place.h = rect.height;
     this.scale = Math.min(rect.height / this.height, width ? rect.width / width : Infinity) * Number(this.mark.el.dataset.size ?? 1);
     this.floor = H / 2 - rect.bottom;
     this.spot.set(rect.left + rect.width / 2 - W / 2, this.floor, 0);

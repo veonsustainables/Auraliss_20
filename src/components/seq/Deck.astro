@@ -34,5 +34,5 @@ const { posts } = Astro.props, cards = [null, ...posts.slice(0, 3), null], middl
   h3 { font-size: clamp(1.2rem, 1.5vw, 1.9rem); line-height: 1.12; }
   li p { font-size: var(--size-small); line-height: 1.4; color: var(--text-soft); }
   .spare .mark { background: none; box-shadow: inset 0 0 0 1px var(--line-strong); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { ul { --w: min(50vw, 34svh); } li { transform: rotate(calc(var(--i) * 9deg)); transform-origin: 50% 230%; } li > * { padding: 1rem; } .spare { visibility: hidden; } h3 { font-size: 1.15rem; } }
+  @media (max-width: 63.99rem) { ul { --w: min(50vw, 34svh); } li { transform: rotate(calc(var(--i) * 9deg)); transform-origin: 50% 230%; } li > * { padding: 1rem; } .spare { visibility: hidden; } h3 { font-size: 1.15rem; } }
 </style>

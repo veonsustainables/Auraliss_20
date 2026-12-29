@@ -40,14 +40,16 @@ function over(el: Element, from: string, to: string) {
 
 interface Way { from?: string; to?: string; trigger?: Element }
 /** A picture as high as the window moves while it scrolls in, and is finished a moment after it fills the window. Where the words take turns it goes on until the section moves on. What stands at the top of a page begins with the page: there is no way that leads to it. */
-const usual = (el: Element): Way => (el.matches(':first-child') ? {} : el.matches('.seq--turns') ? { from: 'top 55%' } : el.matches('.seq') ? { from: 'top 72%', to: 'bottom 94%' } : {});
+const usual = (el: Element): Way => (onPhone() ? { from: 'top 86%', to: 'bottom 70%' } : el.matches(':first-child') ? {} : el.matches('.seq--turns') ? { from: 'top 55%' } : el.matches('.seq') ? { from: 'top 72%', to: 'bottom 94%' } : {});
 /** Calls `draw` with 0 to 1 while the element passes. It is tied to the scroll: when the page stops, it stops. At the top of a page it begins with the page. */
-export function scrub(el: Element, draw: (p: number) => void, { from = usual(el).from ?? 'top top', to = usual(el).to ?? 'bottom bottom', trigger = el }: Way = {}) {
+export function scrub(el: Element, draw: (p: number) => void, way: Way = {}) {
+  // On a phone the sections are longer than the window. What moves is the picture in it, while it scrolls in.
+  const own = onPhone() && !way.trigger ? el.querySelector('[data-picture]') : null, { from = usual(el).from ?? 'top top', to = usual(el).to ?? 'bottom bottom', trigger = el } = own ? { trigger: own } : way;
   let last = 0;
   const at = (p: number) => { if (p !== last) draw((last = p)); };
   draw(0);
-  const way = ScrollTrigger.create({ trigger, start: from, end: () => (trigger.matches('.seq') ? reaches(trigger, to) : over(trigger, from, to)), onUpdate: (t) => at(t.progress) });
-  again.add(() => draw((last = part(scrollY, way.start, way.end))));
+  const reach = ScrollTrigger.create({ trigger, start: from, end: () => (trigger.matches('.seq') || own ? reaches(trigger, to) : over(trigger, from, to)), onUpdate: (t) => at(t.progress) });
+  again.add(() => draw((last = part(scrollY, reach.start, reach.end))));
   finals.add(() => draw(1));
 }
 /** Runs each frame while the element is on screen. Meanwhile it carries data-alive, so that animations in CSS rest with it. */

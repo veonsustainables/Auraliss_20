@@ -12,12 +12,12 @@ const h = agents.handoff, acts = ['says', 'picks', 'passes', 'decides', 'yours']
 ---
 
 <section class="seq handoff" data-scene="studio" data-air='{"auraX":0,"auraY":0.02,"auraR":0.3,"power":0.55}' data-seq="handoff" data-track>
-  <div class="say"><div class="captions">{h.steps.map((s, i) => <div data-active={i ? undefined : ''} data-act={`agents/${acts[i]}`} data-span={`${turns[i]} ${turns[i + 1]}`}><h2>{s.title}</h2><p class="lead">{s.text}</p></div>)}</div></div>
+  <div class="say"><div class="captions">{h.steps.map((s, i) => <div data-active={i ? undefined : ''} data-act={`agents/${acts[i]}`} data-span={`${turns[i]} ${turns[i + 1]}`} style={`--n:${i}`}><h2>{s.title}</h2><p class="lead">{s.text}</p></div>)}</div></div>
   <div class="floor">
   <div class="seq__hold" data-hold>
     <Mark actor="motor" still="nimolink" class="machine" id="hand-machine" ask={{ yaw: -34, clamp: 1, tilt: 1, speed: 0.8 }} describe />
-    <Figure who="ayam" class="sender" left="19%" smallLeft="0" held />
-    <Figure who="zyren" class="taker" after right="-2%" smallRight="0" held />
+    <Figure who="ayam" class="sender" left="19%" actSmall="agents/picks" held />
+    <Figure who="zyren" class="taker" after right="-2%" actSmall="agents/decides" held />
     <ol class="tasks">
       {h.tasks.map((t, i) => (
         <li data-done data-yours={i === h.tasks.length - 1 ? '' : undefined}><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"></circle><path d="M7 12.5L10.6 16L17 8.5" pathLength="1"></path></svg><div><b>{t.name}</b><span>{t.text}</span></div></li>
@@ -51,16 +51,22 @@ const h = agents.handoff, acts = ['says', 'picks', 'passes', 'decides', 'yours']
   [data-yours][data-done] .tick circle { fill: var(--white); }
   .light { position: absolute; left: 0; top: 0; width: 1rem; height: 1rem; margin: -0.5rem; border-radius: 50%; background: var(--white); box-shadow: 0 0 1.6rem 0.5rem var(--turquoise); opacity: 0; z-index: 2; }
   .seq__note { position: absolute; left: 0; bottom: 3svh; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    /* The room above them is for the cards, and those come later. Until then the words before stand there. */
-    .handoff { margin-top: -20svh; }
-    .seq__hold { --stand: 64svh; }
-    .say { padding: 70svh 0 5svh; }
-    .captions { top: 70svh; height: 25svh; max-width: none; }
-    .machine { display: none; }
-    .tasks { left: 0; right: auto; width: min(56%, 100% - var(--stature) * 0.52); top: calc(var(--header-h) + 1.5svh); gap: 0.8svh; }
-    li { padding: 0.45rem 0.7rem; gap: 0.6rem; font-size: var(--size-small); } li span { font-size: 0.8rem; } .tick { width: 1.2rem; height: 1.2rem; }
-    .seq__note { bottom: 1.5svh; font-size: 0.8rem; }
+  @media (max-width: 63.99rem) {
+    /* Nothing holds still here. Every text stands above what it tells: the machine, Ayam, the cards, Zyren, and at the end you. */
+    .handoff { margin-top: 0; gap: var(--s4); }
+    .say, .captions, .floor, .handoff .seq__hold { display: contents; }
+    .captions > * { order: calc(var(--n) * 2); max-width: 36rem; }
+    .captions > :not(:first-child) { margin-top: var(--s4); }
+    .machine { position: relative !important; left: auto; bottom: auto; order: 1; width: 100%; height: clamp(11rem, 26svh, 16rem); }
+    .handoff :global(.sender) { order: 3; }
+    .tasks { order: 5; position: relative; right: auto; top: auto; width: 100%; gap: 0.8rem; }
+    .handoff :global(.taker) { order: 7; }
+    .seq__note { order: 9; position: relative; bottom: auto; }
+    li { padding: 1rem 1.25rem; gap: 1.1rem; }
+    /* One light runs down from card to card. */
+    .tasks::before { content: ''; position: absolute; left: 2.05rem; top: -1rem; bottom: 2rem; width: 1.5px; background: var(--line-strong); }
+    .tick { position: relative; }
+    .light { display: none; }
   }
   :global(html[data-motion='reduce']) .handoff, :global(html:not(.js)) .handoff { display: block; margin-top: 0; }
   :global(html[data-motion='reduce']) .floor, :global(html:not(.js)) .floor { height: auto; }
@@ -68,7 +74,6 @@ const h = agents.handoff, acts = ['says', 'picks', 'passes', 'decides', 'yours']
   :global(html[data-motion='reduce']) .handoff .seq__hold, :global(html:not(.js)) .handoff .seq__hold { padding-bottom: var(--s6); grid-template-columns: auto auto minmax(0, 1fr); align-items: end; }
   :global(html[data-motion='reduce']) .handoff .seq__note, :global(html:not(.js)) .handoff .seq__note { grid-column: 1 / -1; }
   :global(html[data-motion='reduce']) .handoff :global(.mark.figure--held), :global(html:not(.js)) .handoff :global(.mark.figure--held) { margin: 0; }
-  @media (max-width: 36rem) { :global(html[data-motion='reduce']) .handoff .tasks, :global(html:not(.js)) .handoff .tasks { grid-column: 1 / -1; } }
   :global(html[data-motion='reduce']) .handoff .captions, :global(html:not(.js)) .handoff .captions { position: relative; top: auto; height: auto; max-width: none; }
   :global(html[data-motion='reduce']) .handoff :is(.tasks, .seq__note), :global(html:not(.js)) .handoff :is(.tasks, .seq__note) { position: relative; inset: auto; width: min(21rem, 100%); }
   :global(html[data-motion='reduce']) .handoff .machine, :global(html:not(.js)) .handoff .machine { display: none; }

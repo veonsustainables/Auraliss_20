@@ -51,7 +51,7 @@ async function photograph({ size, path }) {
   await page.addInitScript(clock);
   await page.goto(`${server.url}${path === '/' ? '/' : `${path}/`}?stage`);
   const wants = await page.evaluate(() => [...new Set([...document.querySelectorAll('[data-actor]')].map((e) => e.dataset.actor))]);
-  await page.waitForFunction((names) => { const r = document.documentElement.classList, s = window.__stage?.(); return r.contains('stage-on') && !r.contains('loading') && s && (names.every((n) => s.actors.has(n)) || window.__near); }, wants, { timeout: 60000 }).catch(() => note('not ready'));
+  await page.waitForFunction((names) => { const r = document.documentElement.classList, s = window.__stage?.(); return r.contains('stage-on') && !r.contains('loading') && s && (s.waiting ? s.waiting().length === 0 : names.every((n) => s.actors.has(n))); }, wants, { timeout: 60000 }).catch(() => note('not ready'));
   await page.waitForTimeout(500);
   await page.evaluate(async () => { window.__loading = false; await new Promise((r) => setTimeout(r, 60)); const s = window.__stage(); s.hold(true); await window.__frames(2); s.hold(false); await window.__frames(200); });
   const tall = await page.evaluate(() => document.documentElement.scrollHeight), most = Math.max(0, tall - height), stops = [];
@@ -63,6 +63,9 @@ async function photograph({ size, path }) {
       const from = scrollY, n = Math.max(1, Math.ceil(Math.abs(y - from) / (innerHeight * 0.2)));
       for (let k = 1; k <= n; k++) { scrollTo({ top: from + ((y - from) * k) / n, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 34)); await window.__frames(6); }
       await new Promise((r) => setTimeout(r, 50));
+      // A phone asks for the characters only when they are near.
+      const s = window.__stage();
+      for (let i = 0; i < 200 && s.waiting?.().length; i++) { await window.__frames(1); await new Promise((r) => setTimeout(r, 25)); }
       await window.__frames(100);
     }, y);
     const file = join(folder, `${String(i).padStart(2, '0')}.jpg`);

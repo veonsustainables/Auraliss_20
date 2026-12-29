@@ -25,18 +25,16 @@ const extras: Record<string, () => Promise<{ default: () => void | (() => void) 
 const root = document.documentElement;
 let lenis: Lenis | null = null;
 let page: gsap.Context | null = null;
-/** The pictures that move with the scroll. On a phone they are laid out differently, so they are set up again when a tablet is turned or a window crosses that line. */
-let pictures: gsap.Context | null = null;
 const phones = matchMedia(phone);
 let stage: Stage | null = null;
 let visit = 0;
 
-/* ---------- smooth scroll: the wheel is softened a little, nothing is ever forced ---------- */
+/* ---------- smooth scroll: the wheel is softened a little, nothing is ever forced. Phones and tablets scroll by themselves. ---------- */
 
 const tick = (seconds: number) => lenis?.raf(seconds * 1000);
 
 function startSmoothScroll() {
-  if (lenis || isReduced()) return;
+  if (lenis || isReduced() || phones.matches || matchMedia('(pointer: coarse)').matches) return;
   lenis = new Lenis({ autoRaf: false, lerp: 0.14, anchors: { offset: -80 } });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(tick);
@@ -51,6 +49,12 @@ export function lockScroll(lock: boolean) {
   if (lock) lenis?.stop();
   else lenis?.start();
   root.style.overflow = lock ? 'clip' : '';
+}
+/** The menu of a phone covers the whole screen, so nothing is drawn behind it. */
+export function coverStage(covered: boolean) {
+  if (!stage || isReduced()) return;
+  if (covered && phones.matches) stage.stop();
+  else stage.start();
 }
 
 /* ---------- stage ---------- */
@@ -170,15 +174,20 @@ async function build() {
     if (mine !== visit) return;
     lockScroll(false);
   }
+  let measured = false;
   page = gsap.context(() => {
     const leave = extra?.default();
     scenes();
     reveal();
-    const draw = () => { pictures?.revert(); pictures = gsap.context(() => sequences?.default()); }, again = () => { draw(); ScrollTrigger.sort(); ScrollTrigger.refresh(); };
-    draw();
-    if (sequences) phones.addEventListener('change', again);
-    return () => { phones.removeEventListener('change', again); pictures?.revert(); pictures = null; leave?.(); };
+    // On a phone the pictures are laid out differently, so they are set up again when a tablet is turned or a window crosses that line.
+    const layouts = gsap.matchMedia();
+    layouts.add({ small: phone, wide: `not all and ${phone}` }, () => {
+      if (measured) { if (phones.matches) stopSmoothScroll(); else startSmoothScroll(); void stage?.setPage(); requestAnimationFrame(() => { ScrollTrigger.sort(); ScrollTrigger.refresh(); }); }
+      return sequences?.default();
+    });
+    return () => { layouts.revert(); leave?.(); };
   });
+  measured = true;
   onScreen.disconnect();
   document.querySelectorAll('.card, .frame').forEach((el) => onScreen.observe(el));
   if (first) gsap.from('[data-header] .brand, [data-sound-slot], [data-header] .item, [data-header] [data-menu-button]', { y: -14, duration: time.reveal, ease: ease.settle, stagger: 0.04, clearProps: 'all' });

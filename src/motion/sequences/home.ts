@@ -68,17 +68,17 @@ export function iris(el: HTMLElement) {
 
 /** Points circle their question, and as they come closer they link. */
 export function graph(el: HTMLElement) {
-  const svg = el.querySelector('svg')!, nodes = all<SVGCircleElement>(svg, '[data-node]').map((dot) => { const [h, a, r] = dot.dataset.node!.split(',').map(Number) as [number, number, number]; return { dot, h, a, r, x: 0, y: 0 }; });
+  const svg = all<SVGSVGElement>(el, 'svg').find((s) => s.getClientRects().length)!, wide = svg.viewBox.baseVal.width, flat = Number(svg.dataset.flat), nodes = all<SVGCircleElement>(svg, '[data-node]').map((dot) => { const [h, a, r] = dot.dataset.node!.split(',').map(Number) as [number, number, number]; return { dot, h, a, r, x: 0, y: 0 }; });
   const hubs = all<SVGGElement>(svg, '.hub').map((g) => { const c = g.querySelector('circle')!; return { g, x: Number(c.getAttribute('cx')), y: Number(c.getAttribute('cy')) }; });
   const links = all<SVGPathElement>(svg, '[data-link]').map((line, i, list) => { const [a, b] = line.dataset.link!.split(',').map(Number) as [number, number]; return { line, a, b, at: i / list.length }; });
   let p = 0, spin = 0;
   const place = (i: number) => (i < 0 ? hubs[-1 - i]! : nodes[i]!);
   const draw = () => {
-    const k = soft(part(p, 0.05, 0.7)), size = svg.clientWidth / 1000;
+    const k = soft(part(p, 0.05, 0.7)), size = svg.clientWidth / wide;
     for (const n of nodes) {
       const hub = hubs[n.h]!, a = n.a + (1 - k) * (2.6 + n.h * 0.7) * (n.h % 2 ? -1 : 1) + spin * (n.h % 2 ? -1 : 1), r = n.r * mix(1.75, 1, k);
       n.x = hub.x + Math.cos(a) * r;
-      n.y = hub.y + Math.sin(a) * r * 0.72;
+      n.y = hub.y + Math.sin(a) * r * flat;
       n.dot.setAttribute('cx', n.x.toFixed(1));
       n.dot.setAttribute('cy', n.y.toFixed(1));
       n.dot.style.opacity = String(part(p, 0, 0.2));
@@ -90,7 +90,7 @@ export function graph(el: HTMLElement) {
     }
     hubs.forEach((h, i) => { const s = settle(part(p, i * 0.06, 0.3 + i * 0.06)); h.g.style.opacity = String(s); });
   };
-  scrub(svg, (v) => { p = v; draw(); }, { from: 'top 82%', to: 'center 45%' });
+  scrub(svg, (v) => { p = v; draw(); }, onPhone() ? { from: 'top 86%', to: 'bottom 78%' } : { from: 'top 82%', to: 'center 45%' });
   // It never stands quite still.
   if (!onPhone()) alive(svg, (t) => { spin = Math.sin(t * 0.21) * 0.11; if (p > 0) draw(); });
 }

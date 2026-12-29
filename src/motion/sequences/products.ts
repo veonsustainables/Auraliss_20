@@ -19,6 +19,16 @@ function sweep(who: 'motor' | 'goods', seconds = 2.2, delay = 0) {
 export function clamp(el: HTMLElement) {
   const machine = el.querySelector<HTMLElement>('.machine')!, rows = all(el, '.waves li').map((li) => { const line = li.querySelector<SVGPathElement>('path')!; return { li, line, kind: line.dataset.signal as Signal, span: Number(line.dataset.span), rest: line.getAttribute('d')!, k: 0 }; }), small = onPhone();
   let held = false, clock = 0;
+  if (small) {
+    // The arms close while the motor passes. Each signal rises when its row comes into the window.
+    rows.forEach((r) => scrub(r.li, (p) => { r.k = soft(p); }, { trigger: r.li, from: 'top 92%', to: 'bottom 70%' }));
+    scrub(el, (p) => {
+      direct('motor', { yaw: mix(-62, -26, soft(p)), clamp: part(p, 0.25, 0.85), tilt: 1 });
+      const now = p > 0.88;
+      if (now !== held) { held = now; if (now) sweep('motor', 1.1); }
+    }, { trigger: machine, from: 'top 96%', to: 'center 36%' });
+    atEnd(() => rows.forEach((r) => r.line.setAttribute('d', r.rest)));
+  } else {
   atEnd(() => { machine.style.transform = ''; rows.forEach((r) => { r.li.style.cssText = ''; r.line.setAttribute('d', r.rest); }); });
   sweep('motor', 2.4, 0.6);
   steps(el, (f) => {
@@ -30,6 +40,7 @@ export function clamp(el: HTMLElement) {
     if (now !== held) { held = now; if (now) sweep('motor', 1.1); }
     rows.forEach((r, i) => { r.k = soft(part(f, 1.3 + i * 0.16, 1.66 + i * 0.16)); r.li.style.opacity = r.k.toFixed(3); r.li.style.transform = `translateY(${((1 - r.k) * 5).toFixed(2)}svh)`; });
   });
+  }
   alive(el.closest('.shot')!, (_t, dt) => { clock += dt; for (const r of rows) if (r.k > 0.01) r.line.setAttribute('d', plot(r.kind, clock * 1.1, { n: (r.kind === 'vibration' ? 260 : 110) * (small ? 0.6 : 1), span: r.span, grow: 0.9 * r.k })); });
 }
 
@@ -70,7 +81,9 @@ export function detect(el: HTMLElement) {
     finder.style.opacity = '0';
   };
   const tell = (now: number) => { if (now === found) return; found = now; count.textContent = String(now); direct('goods', { step: now }); };
-  atEnd(() => { boxes.forEach((b, i) => { b.style.cssText = rest[i]!; b.dataset.on = ''; }); finder.style.cssText = ''; counter.style.opacity = ''; count.textContent = String(n); });
+  // On a phone they stand on three shelves, each thing as large as the screen allows.
+  if (small) direct('goods', { upright: 1 });
+  atEnd(() => { if (small) direct('goods', { upright: undefined }); boxes.forEach((b, i) => { b.style.cssText = rest[i]!; b.dataset.on = ''; }); finder.style.cssText = ''; counter.style.opacity = ''; count.textContent = String(n); });
   sweep('goods', 2.8, 0.5);
   /** From the first thing to the last, with a stop at each. The first and the last part belong to the words. */
   const place = () => {
@@ -94,7 +107,7 @@ export function detect(el: HTMLElement) {
     const home = scene.getBoundingClientRect(), room = goods.getBoundingClientRect(), k = part(p, 0.2, 0.84) * n, i = Math.min(n - 1, Math.floor(k)), f = k >= n ? 1 : k - i;
     // The stage says where the things are on the screen. That is only true while they are on it. Afterwards the boxes stay where they were and leave with the scene.
     if (!seen[i] || room.bottom <= 0 || room.top >= innerHeight) return;
-    const wide = { x: home.left + home.width * 0.05, y: home.top + home.height * 0.42, w: home.width * 0.72, h: home.height * 0.5 }, roomy = (b: typeof wide) => ({ x: b.x - b.w * 0.22 - pad * 2, y: b.y - b.h * 0.2 - pad * 2, w: b.w * 1.44 + pad * 4, h: b.h * 1.4 + pad * 4 });
+    const wide = small ? { x: home.left + home.width * 0.12, y: home.top + home.height * 0.06, w: home.width * 0.76, h: home.height * 0.88 } : { x: home.left + home.width * 0.05, y: home.top + home.height * 0.42, w: home.width * 0.72, h: home.height * 0.5 }, roomy = (b: typeof wide) => ({ x: b.x - b.w * 0.22 - pad * 2, y: b.y - b.h * 0.2 - pad * 2, w: b.w * 1.44 + pad * 4, h: b.h * 1.4 + pad * 4 });
     const from = i ? roomy(seen[i - 1]!) : wide, to = roomy(seen[i]!), go = soft(part(f, 0, 0.6)), m = (a: number, b: number) => mix(a, b, go);
     // At the end the frame opens to the whole scene and lets go.
     const out = soft(part(p, 0.84, 0.92)), set = (s: HTMLElement, x: number, y: number, w: number, h: number) => { s.style.transform = `translate(${(x - home.left).toFixed(1)}px, ${(y - home.top).toFixed(1)}px)`; s.style.width = `${w.toFixed(1)}px`; s.style.height = `${h.toFixed(1)}px`; };
@@ -183,10 +196,31 @@ export function bridge(el: HTMLElement) {
   });
 }
 
+/** Phones: the way runs down from you, the companies rise on it one after the other, work goes out to each, and its status comes back. */
+export function reach(el: HTMLElement) {
+  const ways = el.querySelector<HTMLElement>('.ways')!, trunk = ways.querySelector<HTMLElement>('.trunk')!, pulse = ways.querySelector<HTMLElement>('.pulse')!, firms = all(ways, '[data-firm]').map((li) => ({ li, house: li.querySelector<SVGElement>('.house')!, name: li.querySelector<HTMLElement>('b')!, sent: li.querySelector<HTMLElement>('[data-sent]')!, back: li.querySelector<HTMLElement>('[data-back]')! })), n = firms.length;
+  let p = 0, high = trunk.offsetHeight, clock = 0;
+  atEnd(() => { [trunk, pulse, ...firms.flatMap((f) => [f.house, f.name, f.sent, f.back])].forEach((q) => { q.style.cssText = ''; }); firms.forEach((f) => f.li.style.removeProperty('--way')); });
+  scrub(el, (v) => {
+    p = v; high = trunk.offsetHeight;
+    trunk.style.transform = `scaleY(${soft(part(p, 0, 0.8)).toFixed(3)})`;
+    firms.forEach((f, i) => {
+      const at = (i / n) * 0.72, slide = (q: HTMLElement, k: number) => { q.style.opacity = k >= 1 ? '' : k.toFixed(3); q.style.transform = k >= 1 ? '' : `translateX(${((1 - k) * -14).toFixed(1)}px)`; };
+      f.li.style.setProperty('--way', soft(part(p, at + 0.04, at + 0.12)).toFixed(3));
+      show(f.house, soft(part(p, at + 0.04, at + 0.16)), 18);
+      show(f.name, soft(part(p, at + 0.06, at + 0.16)), 10);
+      slide(f.sent, soft(part(p, at + 0.12, at + 0.22)));
+      slide(f.back, soft(part(p, at + 0.2, at + 0.28)));
+    });
+  });
+  // Work goes down the way, and what has become of it comes back up.
+  alive(el, (_t, dt) => { clock += dt; const k = (clock * 0.22) % 1, at = k < 0.5 ? k * 2 : 2 - k * 2; pulse.style.transform = `translateY(${(soft(at) * high - 5).toFixed(1)}px)`; pulse.style.opacity = p > 0.85 ? Math.min(1, at * 6).toFixed(2) : '0'; });
+}
+
 /* ---------- Auraflow ---------- */
 
 export function flow(el: HTMLElement) {
-  const lines = all<SVGPathElement>(el, '.stream path'), bits = all<SVGRectElement>(el, '.bit'), twinTag = el.querySelector<HTMLElement>('.tag--twin')!, words = captions(el);
+  const stream = all<SVGSVGElement>(el, '.stream').find((s) => s.getClientRects().length)!, lines = all<SVGPathElement>(stream, 'path'), bits = all<SVGRectElement>(stream, '.bit'), twinTag = el.querySelector<HTMLElement>('.tag--twin')!, words = captions(el);
   let p = 0;
   atEnd(() => { lines.forEach((l) => { trace(l, 1); l.style.opacity = ''; }); bits.forEach((b) => b.setAttribute('opacity', '0')); twinTag.style.cssText = ''; });
   sweep('motor', 2.4, 0.6);
@@ -212,6 +246,8 @@ export function flow(el: HTMLElement) {
 export function turntable(el: HTMLElement) {
   const wheel = el.querySelector<SVGGElement>('[data-wheel]')!;
   atEnd(() => { wheel.style.transform = ''; });
+  // On a phone it turns while it passes, and the lines come after it.
+  if (onPhone()) { scrub(el, (p) => { wheel.style.transform = `rotate(${(p * 180).toFixed(2)}deg)`; }, { from: 'top 96%', to: 'bottom 8%', trigger: el }); return; }
   scrub(el.closest('.shot')!, (p) => { wheel.style.transform = `rotate(${(p * 360).toFixed(2)}deg)`; }, { from: 'top 60%' });
 }
 
@@ -219,7 +255,7 @@ export function turntable(el: HTMLElement) {
 
 /** The page and the clip read the same numbers (walkWay in src/data/moments.ts), so the light is always where she is. */
 export function walk(el: HTMLElement) {
-  const world = el.querySelector<HTMLElement>('[data-world]')!, points = all(el, '.points li'), way = el.querySelector<SVGPathElement>('[data-way]')!, branches = all<SVGPathElement>(el, '[data-branch]'), options = all(el, '.options li'), at = walkWay.points.map((x) => x / 100), small = onPhone(), [, two] = walkWay.legs, { open, choose, gone } = walkWay.options;
+  const world = el.querySelector<HTMLElement>('[data-world]')!, points = all(el, '.points li'), way = el.querySelector<SVGPathElement>('[data-way]')!, branches = all<SVGPathElement>(el, '[data-branch]'), options = all(el, '.options li'), lines = all(el, '.now li'), dots = all(el, '[data-dot]'), at = walkWay.points.map((x) => x / 100), small = onPhone(), [, two] = walkWay.legs, { open, choose, gone } = walkWay.options;
   atEnd(() => { world.style.transform = ''; points.forEach((li) => { li.dataset.lit = ''; }); [way, ...branches].forEach((l) => { trace(l, 1); l.style.opacity = ''; }); options.forEach((o) => { ['opacity', 'transform', 'background', 'color', 'boxShadow'].forEach((k) => { o.style[k as 'opacity'] = ''; }); }); });
   tracked(el.querySelector<HTMLElement>('.room')!, (p) => {
     const t = p * walkWay.ends, x = wayAt(p), arrived = soft(part(t, ...walkWay.yours));
@@ -228,6 +264,7 @@ export function walk(el: HTMLElement) {
     // On a phone she moves over to the left before the options open, so that they have their place beside her.
     if (small) world.style.transform = `translateX(${(-Math.min(world.offsetWidth - innerWidth + 24, Math.max(0, x * world.offsetWidth - innerWidth * (t < gone ? mix(0.55, 0.23, soft(part(t, open - 1.2, open))) : mix(0.23, 0.5, soft(part(t, two.at, two.at + 1.4))))))).toFixed(1)}px)`;
     points.forEach((li, n) => li.toggleAttribute('data-lit', n === 5 ? arrived > 0.6 : x > at[n]! - 0.02));
+    if (small) { const now = arrived > 0.6 ? 5 : Math.max(0, at.slice(0, 5).filter((a) => x > a - 0.02).length - 1); lines.forEach((l, n) => l.toggleAttribute('data-on', n === now)); dots.forEach((d, n) => d.toggleAttribute('data-on', n <= now)); }
     // Three options open beside her. Two of them fade, the chosen one goes up and stays there, and the way is free again.
     const leave = soft(part(t, choose + 0.35, gone));
     options.forEach((o, n) => {
@@ -254,7 +291,7 @@ export function arrivals(el: HTMLElement) {
     const k = part(p, 0.04, 0.94) * (n + 0.4);
     plates.forEach(({ li, beam }, i) => {
       const t = k - i, near = soft(part(t, -0.35, 0.4)) * (1 - soft(part(t, 0.65, 1.35))), side = small ? 0 : (i - (n - 1) / 2) / ((n - 1) / 2);
-      li.style.transform = `translateY(${(-near * innerHeight * (small ? 0.012 : 0.05)).toFixed(1)}px) rotateY(${(side * -9 * (1 - near)).toFixed(2)}deg) scale(${mix(1, small ? 1.05 : 1.12, near).toFixed(3)})`;
+      li.style.transform = `translateY(${(-near * innerHeight * (small ? 0.012 : 0.05)).toFixed(1)}px) rotateY(${(side * -9 * (1 - near)).toFixed(2)}deg) scale(${mix(1, small ? 1.02 : 1.12, near).toFixed(3)})`;
       li.style.zIndex = near > 0.5 ? '2' : '1';
       li.toggleAttribute('data-lit', t > 0.12);
       li.toggleAttribute('data-front', near > 0.6);

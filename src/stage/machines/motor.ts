@@ -80,20 +80,27 @@ export class MotorActor extends Machine {
     this.rate += ((ask.speed ?? 0.5) - this.rate) * follow(1.6, dt);
     this.angle += this.rate * dt * 3.4;
     // Opening the machine needs room, so it steps back as it opens.
-    const size = s * mix(1, 0.47, open), shake = strain * 0.012 * size;
+    // Upright it is as long as its place is high. Open, it is a little more than twice as long as it is closed.
+    const up = !!ask.upright, size = up ? Math.min((this.place.h * 0.97) / (2.5 + 3.1 * open), this.place.w / 1.12) : s * mix(1, 0.47, open), shake = strain * 0.012 * size;
     g.scale.setScalar(size);
-    g.position.set(this.spot.x - open * 0.47 * size + Math.sin(time * 61) * shake, this.floor + (0.53 + open * 0.42) * size + Math.sin(time * 73 + 1) * shake, 0);
+    if (up) g.position.set(this.spot.x, this.floor + this.place.h / 2 + open * 0.5 * size, 0);
+    else g.position.set(this.spot.x - open * 0.47 * size + Math.sin(time * 61) * shake, this.floor + (0.53 + open * 0.42) * size + Math.sin(time * 73 + 1) * shake, 0);
     // A product on show leans a little with the cursor, and its light never stands quite still.
     const show = ask.tilt ?? 0;
     this.lens.x += ((pointer.x / W - 0.5) * pointer.on * show - this.lens.x) * follow(3, dt);
     this.lens.y += ((pointer.y / H - 0.5) * pointer.on * show - this.lens.y) * follow(3, dt);
-    g.rotation.set(0.14 + this.lens.y * 0.1, this.yaw.to(ask.yaw ?? -28, dt) * (Math.PI / 180) * mix(1, 0.55, open) + this.lens.x * 0.3 + Math.sin(time * 0.35) * 0.04 * show, Math.sin(time * 67) * strain * 0.006);
+    const yaw = this.yaw.to(ask.yaw ?? -28, dt) * (Math.PI / 180);
+    g.rotation.set(0.14 + this.lens.y * 0.1, yaw * mix(1, 0.55, open) + this.lens.x * 0.3 + Math.sin(time * 0.35) * 0.04 * show, Math.sin(time * 67) * strain * 0.006);
+    // The shaft points up. It turns slowly to and fro around itself, so that every side is seen.
+    if (up) g.rotation.set(0.12, yaw + Math.sin(time * 0.3) * 0.22, -Math.PI / 2);
     // Shared by the motor and its twin, the sheet drifts slowly back and forth.
     const goal = ask.split ? Math.sin(time * 0.42) * 0.42 : sheet(ask.scan, this.name === 'twin');
     this.scan = Math.abs(goal) > 5 || Math.abs(this.scan) > 5 ? goal : this.scan + (goal - this.scan) * follow(7, dt);
     this.parts.forEach((p, i) => {
       const picked = ask.focus === i + 1, loose = strain > 0.9 ? Math.sin(i * 2.1) * 0.1 * strain : 0;
       p.group.position.set(p.out * apart, (i === this.parts.length - 1 ? -0.34 * open : 0) + p.shift.to(picked ? 0.16 : loose, dt), 0);
+      // Upright and open, the foot would stand beside the column. It is not in the list either.
+      if (i === this.parts.length - 1) p.group.visible = !up || open < 0.1;
       if (p.turns) p.group.rotation.x = this.angle;
       p.light.uHot.value += ((picked ? 1 : 0) - p.light.uHot.value) * follow(5, dt);
       p.light.uScan.value = this.scan;
@@ -109,7 +116,7 @@ export class MotorActor extends Machine {
     this.shadow.position.set(g.position.x + 0.1 * size, this.floor + 1, 0);
     this.shadow.rotation.set(-Math.PI / 2, 0, g.rotation.y);
     this.shadow.scale.set(size * 1.05, size * 0.55, 1);
-    this.shadow.material.uniforms.uPower!.value = this.name === 'twin' ? 0 : 0.6 * (1 - open);
+    this.shadow.material.uniforms.uPower!.value = this.name === 'twin' || up ? 0 : 0.6 * (1 - open);
   }
   protected override get turned() { return this.machine; }
 }

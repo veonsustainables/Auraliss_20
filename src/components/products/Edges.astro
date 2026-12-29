@@ -17,7 +17,7 @@ const set = strokes.map(([x0, y0, x1, y1]) => ({ x: (x0 + x1) / 2, y: (y0 + y1) 
 <section class="seq seq--pass edges" data-scene="still" data-air='{"auraX":0.45,"auraY":0.05,"power":0.34}' data-seq="edges">
   <div class="seq__hold">
     <div class="words"><h2>{title}</h2><p class="lead">{text}</p></div>
-    <div class="picture">
+    <div class="picture" data-picture>
       <svg viewBox="0 0 600 520" aria-hidden="true">
         {set.map((s) => <g data-stroke data-x={s.x.toFixed(1)} data-y={s.y.toFixed(1)} data-a={s.a.toFixed(1)} data-dx={s.dx.toFixed(0)} data-dy={s.dy.toFixed(0)} data-da={s.da.toFixed(0)} data-wait={s.wait.toFixed(2)} transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${s.a.toFixed(1)})`}><path class="trace" d={`M${-s.l.toFixed(1)} 0H${s.l.toFixed(1)}`}></path></g>)}
         <rect class="lock" x="140" y="32" width="320" height="482" rx="6"></rect>
@@ -36,5 +36,8 @@ const set = strokes.map(([x0, y0, x1, y1]) => ({ x: (x0 + x1) / 2, y: (y0 + y1) 
   .trace { stroke-width: 2.25; }
   .lock { fill: rgb(44 221 203 / 0.05); stroke: var(--turquoise); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .name { position: absolute; left: 23.4%; bottom: calc(93.9% + 1px); padding: 0.15em 0.7em; border-radius: 0.15rem 0.6rem 0 0; background: var(--turquoise); color: var(--black); font-weight: var(--weight-strong); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .seq__hold { grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: calc(var(--header-h) + 4svh); } .words { padding: 0; gap: var(--s3); } .picture { height: 40svh; margin-top: 4svh; } }
+  @media (max-width: 63.99rem) {
+    .words { padding: 0; gap: var(--s3); }
+    .picture { height: 21rem; margin-top: 2.5rem; }
+  }
 </style>

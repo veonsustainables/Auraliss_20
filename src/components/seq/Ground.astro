@@ -13,8 +13,8 @@ const all = [...services, ...products];
     <div class="words">
       <h2>{ground.title}</h2><p class="lead">{ground.text}</p>
       <div class="names">
-        <div><h3>Services</h3><ul>{services.map((o, i) => <li><a href={link(o.href)} data-block={i} data-lit>{o.name}</a></li>)}</ul></div>
-        <div><h3>Products</h3><ul>{products.map((o, i) => <li><a href={link(o.href)} data-block={i + services.length} data-lit>{o.name}</a></li>)}</ul></div>
+        <div><h3>Services</h3><ul>{services.map((o, i) => <li><a href={link(o.href)} data-block={i} data-lit><span class="only-phone sign" aria-hidden="true"><Emblem id={o.id} /></span>{o.name}</a></li>)}</ul></div>
+        <div><h3>Products</h3><ul>{products.map((o, i) => <li><a href={link(o.href)} data-block={i + services.length} data-lit><span class="only-phone sign" aria-hidden="true"><Emblem id={o.id} /></span>{o.name}</a></li>)}</ul></div>
       </div>
     </div>
     <div class="view" aria-hidden="true">
@@ -46,13 +46,20 @@ const all = [...services, ...products];
   /* Turquoise at 46 and 26 percent on black, written out: a gradient of mixed colours makes the browser stop for a moment the first time. */
   .side--a { left: 100%; top: 0; width: var(--h); height: 100%; transform-origin: 0 50%; transform: rotateY(-90deg) scaleX(var(--up)); background: linear-gradient(90deg, var(--black), rgb(20 102 93)); }
   .side--b { left: 0; top: 100%; width: 100%; height: var(--h); transform-origin: 50% 0; transform: rotateX(90deg) scaleY(var(--up)); background: linear-gradient(var(--black), rgb(11 57 53)); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .seq__hold { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--s3); padding-bottom: 4svh; }
-    .view { order: -1; --t: min(17vw, 9.5svh); }
-    .words { gap: var(--s2); } .words h2 { max-width: none; }
-    .words .lead { font-size: var(--size-body); }
-    .names { gap: var(--s3); margin-top: var(--s2); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-    a { padding: 0.22em 0; font-size: 0.95rem; }
+  /* Phones: the names are the blocks. Seen from the front, each one stands a little higher once it has risen. */
+  @media (max-width: 63.99rem) {
+    .view { display: none; }
+    .words { gap: var(--s3); } .words h2 { max-width: none; }
+    .names { grid-template-columns: minmax(0, 1fr); gap: var(--s4); margin-top: var(--s2); }
+    ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 0.75rem; }
+    .names > :first-child ul { grid-template-columns: minmax(0, 1fr); }
+    h3 { margin-bottom: 0.75rem; }
+    a { --side: 0.15rem; display: grid; justify-items: start; align-content: space-between; gap: 0.9rem; height: 100%; min-height: 7.25rem; padding: 0.9rem 1rem 1rem; border-radius: 0.2rem 1rem 0.2rem 1rem; line-height: 1.25; color: var(--white); background: rgb(4 22 21); box-shadow: inset 0 0 0 1px var(--line-strong), 0 var(--side) 0 rgb(11 57 53); opacity: 1; translate: 0 0; transition: translate 0.5s var(--ease-settle), background-color 0.5s; }
+    .names > :first-child a { grid-template-columns: 2.75rem minmax(0, 1fr); align-items: center; align-content: center; min-height: 4.75rem; }
+    .sign { width: 2.5rem; }
+    .sign :global(.trace) { stroke: var(--turquoise); stroke-width: 1.5; }
+    a[data-lit] { --side: 0.55rem; translate: 0 -0.4rem; background: rgb(12 63 58); }
+    a[data-here] { color: var(--white); }
   }
   :global(html[data-motion='reduce']) .view, :global(html:not(.js)) .view { min-height: 52svh; }
 </style>

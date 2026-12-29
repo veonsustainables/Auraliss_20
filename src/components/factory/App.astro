@@ -1,0 +1,87 @@
+---
+/**
+ * Phones: one view of the illustrative dashboard, drawn at its own size, so that its words are as large as in a real app.
+ * Laptops show the same views inside a laptop and a phone (Device.astro and Dash.astro). The signals come from src/lib/live.ts.
+ */
+import { bar, plot } from '../../lib/live';
+import { dashboards as d } from '../../data/factory';
+interface Props { view: number; frame?: 'phone' | 'browser'; class?: string; active?: boolean; short?: boolean }
+const { view, frame = 'phone', class: cls, active = true, short } = Astro.props;
+const rows = [[0, 34, 38, 100], [0, 62, 70, 100], [8, 46, 52, 88], [0, 100]];
+---
+
+<div class:list={['screen', `screen--${frame}`, cls]} data-pane={view} data-active={active ? '' : undefined} aria-hidden="true">
+  <div class="bar">{frame === 'browser' ? <span class="dots"><i></i><i></i><i></i></span> : <b>AURALISS</b>}<em class="live"><i></i>{d.live}</em></div>
+  <p class="view">{d.views[view]!.name}</p>
+  {view === 0 && (
+    <Fragment>
+      <div class="box"><p>{d.running}</p>{d.machines.map((m, r) => <div class="run"><span>{m}</span><u>{rows[r]!.flatMap((v, i, l) => (i % 2 ? [] : [<i style={`left:${v}%;width:${(l[i + 1] ?? 100) - v}%`}></i>]))}</u></div>)}</div>
+      {!short && (
+        <div class="two">
+          <div class="box"><p>{d.load}</p><svg class="gauge" viewBox="0 0 120 70"><path class="g-back" d="M14 62A46 46 0 0 1 106 62"></path><path class="g-on" pathLength="100" data-live="arc" data-seed="2" style="stroke-dasharray:58 100" d="M14 62A46 46 0 0 1 106 62"></path><path class="g-pin" data-live="needle" data-seed="2" style="transform:rotate(14deg)" d="M60 62V24"></path></svg></div>
+          <div class="box"><p>{d.output}</p><svg viewBox="0 0 300 100" preserveAspectRatio="none"><path class="d-fill" data-live="busy" data-fill d={plot('busy', 0, { fill: true, n: 46 })}></path><path class="d-line" data-live="busy" d={plot('busy', 0, { n: 46 })}></path></svg></div>
+        </div>
+      )}
+    </Fragment>
+  )}
+  {view === 1 && (
+    <Fragment>
+      <div class="box box--tall"><p>{d.power}</p><svg viewBox="0 0 300 100" preserveAspectRatio="none"><path class="d-fill" data-live="calm" data-fill d={plot('calm', 4, { fill: true, n: 46 })}></path><path class="d-line" data-live="calm" d={plot('calm', 4, { n: 46 })}></path><path class="d-line d-line--white" data-live="creep" d={plot('creep', 2, { n: 46 })}></path></svg></div>
+      <div class="box"><p>{d.share}</p><div class="bars">{d.machines.map((m, i) => <span><u><i data-live="bar" data-seed={i} style={`--h:${bar(i, 3).toFixed(2)}`}></i></u>{m}</span>)}</div></div>
+    </Fragment>
+  )}
+  {view === 2 && (
+    <Fragment>
+      <div class="box"><p>{d.health}</p>{d.machines.map((m, i) => <div class="run run--health"><span>{m}</span><u><i style={`left:0;width:${[88, 46, 74, 92][i]}%`}></i></u><em data-low={i === 1 ? '' : undefined}>{i === 1 ? d.soon : d.good}</em></div>)}</div>
+      <div class="box"><p>{d.wear}</p><svg viewBox="0 0 300 100" preserveAspectRatio="none"><path class="d-limit" d="M0 24H300"></path><path class="d-line" d="M0 82C60 80 92 74 130 66S196 48 214 42"></path><path class="d-line d-line--dash" d="M214 42C240 34 262 28 290 20"></path></svg></div>
+    </Fragment>
+  )}
+  {view === 3 && (
+    <Fragment>
+      <div class="box box--alert"><p><i></i>{d.alert}</p><span>{d.alertMore}</span></div>
+      {d.older.map((o) => <div class="box box--quiet"><p>{o}</p></div>)}
+    </Fragment>
+  )}
+  <slot />
+  <p class="demo">{d.demo}</p>
+</div>
+
+<style>
+  .screen { position: relative; display: grid; align-content: start; gap: 0.75rem; width: min(100%, 21.5rem); margin-inline: auto; padding: 1.1rem; border-radius: 2rem; background: #021110; color: var(--white); box-shadow: 0 0 0 0.3rem #05090a, 0 0 0 calc(0.3rem + 1.5px) rgb(255 255 255 / 0.34), 0 1.5rem 3rem rgb(0 0 0 / 0.5); font-size: 0.9375rem; line-height: 1.3; text-align: left; }
+  .screen--browser { width: 100%; border-radius: 0.75rem; padding-top: 0.85rem; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.34), 0 1.5rem 3rem rgb(0 0 0 / 0.5); }
+  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 1.25rem; }
+  .bar b { font-weight: 400; letter-spacing: 0.08em; }
+  .dots { display: flex; gap: 0.35rem; } .dots i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: rgb(255 255 255 / 0.28); }
+  .live { font-style: normal; display: inline-flex; align-items: center; gap: 0.5em; color: var(--turquoise); }
+  .live i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--turquoise); }
+  html:not([data-motion='reduce']) [data-alive] .live i { animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.25; } }
+  .view { font-size: 1.5rem; font-weight: var(--weight-display); letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 0.1rem; }
+  .box { display: grid; gap: 0.6rem; padding: 0.85rem 0.95rem; border-radius: 0.2rem 1rem 0.2rem 1rem; background: rgb(44 221 203 / 0.07); box-shadow: inset 0 0 0 1px rgb(44 221 203 / 0.2); min-width: 0; }
+  .box > p { color: var(--turquoise-25); line-height: 1.25; }
+  .box > svg { width: 100%; height: 4.25rem; }
+  .box--tall > svg { height: 6.5rem; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem; }
+  .run { display: grid; grid-template-columns: 4rem 1fr; align-items: center; gap: 0.75rem; }
+  .run--health { grid-template-columns: 4rem 1fr 2.7rem; }
+  .run u { position: relative; height: 0.75rem; border-radius: 2px; background: rgb(255 255 255 / 0.07); overflow: clip; }
+  .run u i { position: absolute; top: 0; bottom: 0; background: var(--turquoise); opacity: 0.85; border-radius: 2px; }
+  .run em { font-style: normal; color: var(--turquoise); } .run em[data-low] { color: var(--white); }
+  .g-back { fill: none; stroke: rgb(255 255 255 / 0.12); stroke-width: 9; }
+  .g-on { fill: none; stroke: var(--turquoise); stroke-width: 9; }
+  .g-pin { fill: none; stroke: var(--white); stroke-width: 3; stroke-linecap: round; transform-origin: 60px 62px; }
+  .d-line { fill: none; stroke: var(--turquoise); stroke-width: 1.75; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .d-line--white { stroke: rgb(255 255 255 / 0.75); } .d-line--dash { stroke: var(--white); stroke-dasharray: 4 4; }
+  .d-fill { fill: rgb(44 221 203 / 0.16); }
+  .d-limit { fill: none; stroke: rgb(255 255 255 / 0.55); stroke-width: 1; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+  .bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; font-size: 0.8125rem; text-align: center; }
+  .bars span { display: grid; gap: 0.35rem; }
+  .bars u { display: block; height: 4.25rem; text-decoration: none; }
+  .bars i { display: block; height: 100%; border-radius: 3px 3px 0 0; background: linear-gradient(var(--turquoise), rgb(44 221 203 / 0.35)); transform: scaleY(var(--h)); transform-origin: bottom; }
+  .box--alert { background: var(--white); gap: 0.35rem; }
+  .box--alert p { display: flex; align-items: center; gap: 0.7rem; color: var(--black); font-weight: var(--weight-strong); }
+  .box--alert p i { flex: none; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--turquoise); box-shadow: 0 0 0 0.22rem rgb(44 221 203 / 0.35); }
+  .box--alert span { color: rgb(0 0 0 / 0.72); line-height: 1.4; }
+  .box--quiet { opacity: 0.7; padding-block: 0.65rem; }
+  .demo { font-size: 0.8125rem; color: var(--turquoise-25); opacity: 0.75; }
+</style>

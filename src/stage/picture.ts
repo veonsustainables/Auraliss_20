@@ -11,7 +11,8 @@ import { prepare } from './shared/prepare';
 
 export const MAX_LIGHT = 4;
 
-export function createPicture(renderer: WebGLRenderer, samples: number) {
+/** `simple`: for phones. The edge of the daylight takes its shape from the fog that is there already, instead of working out a cloud of its own for every pixel. */
+export function createPicture(renderer: WebGLRenderer, samples: number, simple = false) {
   const target = (extra = {}) => new WebGLRenderTarget(4, 4, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false, ...extra });
   const air = target(), world = target({ depthBuffer: true, samples }), mirror = target({ depthBuffer: true });
   const glow = [0, 1, 2].map(() => [target(), target()] as const);
@@ -56,7 +57,7 @@ export function createPicture(renderer: WebGLRenderer, samples: number) {
       vec4 air = texture(uAir, vUv);
       float y = 1.0 - vUv.y, mist = air.a, aspect = uSize.x / uSize.y;
       // Daylight arrives as fog, never as a hard edge. The fog stays inside the empty space between sections.
-      float drift = (fbm(vec2(vUv.x * aspect * 1.5 + uTime * 0.012, vUv.y * 1.4 - uTime * 0.008)) - 0.5) * 0.17, day = 0.0;
+      float drift = ${simple ? '(mist - 0.45) * 0.12' : '(fbm(vec2(vUv.x * aspect * 1.5 + uTime * 0.012, vUv.y * 1.4 - uTime * 0.008)) - 0.5) * 0.17'}, day = 0.0;
       for (int i = 0; i < ${MAX_LIGHT}; i++) day = max(day, smoothstep(uSections[i].x - 0.01, uSections[i].x + 0.16, y + drift) * (1.0 - smoothstep(uSections[i].y - 0.16, uSections[i].y + 0.01, y + drift)));
       day *= uDay;
       vec3 pale = mix(mix(TURQ25, TURQ10, smoothstep(0.0, 0.42, mist)), vec3(1.0), smoothstep(0.35, 0.95, mist));

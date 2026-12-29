@@ -9,6 +9,11 @@ import { finish, openTo, partLight, type Finish, type PartLight } from './parts'
 
 interface Thing { group: Group; light: PartLight; /** The points that can be furthest out, in metres of the thing. */ hull: Vector3[] }
 const TAU = Math.PI * 2, at = new Vector3();
+/** Phones: three shelves. The places are in the order of the things below: gear, crate, hard hat, bolt, valve, gauge, bearing. */
+const SHELF = {
+  wide: 1.62, high: 3.02, boards: [0.03, 0.86, 1.78],
+  places: [[-0.42, 0.86, 0.02], [0.4, 0.86, 0], [0.4, 0.86, 0], [-0.42, 0.03, 0.05], [-0.4, 1.78, 0], [0.42, 1.78, 0], [0.4, 0.03, 0]] as [number, number, number][],
+};
 
 function gear(teeth: number, r: number, tooth: number, hole: number, depth: number) {
   const s = new Shape();
@@ -31,6 +36,10 @@ export class GoodsActor extends Machine {
   private things: Thing[] = [];
   private yaw = new Spring(0, 2, 1);
   private lens = { x: 0, y: 0 };
+  /** The three boards of the phone version, and where everything stands without them. */
+  private shelf = new Group();
+  private home: Vector3[] = [];
+  private stacked = false;
 
   constructor(env: Texture) {
     const around = makeSurroundings();
@@ -84,11 +93,26 @@ export class GoodsActor extends Machine {
     const ring = (r0: number, r1: number) => { const s = new Shape(); s.absarc(0, 0, r1, 0, TAU, false); s.holes.push(new Path().absarc(0, 0, r0, 0, TAU, true) as Path); const g = new ExtrudeGeometry(s, { depth: 0.11, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.008, bevelSegments: 2, curveSegments: 48 }); g.translate(0, 0, -0.055); return g; };
     thing(1.5, 0.1, -0.62, [[ring(0.215, 0.262), 'steel', [0, 0.27, 0]], [ring(0.1, 0.155), 'steel', [0, 0.27, 0]], ...balls]);
 
+    this.home = this.things.map((t) => t.group.position.clone());
+    const board = new RoundedBoxGeometry(SHELF.wide, 0.035, 0.62, 2, 0.012);
+    for (const y of SHELF.boards) { const mesh = new Mesh(openTo(board), finish('dark', around, env, partLight())); mesh.position.set(0, y - 0.0175, 0); this.shelf.add(mesh); }
+    this.shelf.visible = false;
+    this.bench.add(this.shelf);
     this.root.add(this.bench);
+  }
+  protected override fit(ask: Direction) { return ask.upright ? SHELF.wide + 0.04 : this.width; }
+  /** On a phone the row would be so long that every thing in it is tiny. There they stand on three shelves. */
+  private stack(on: boolean) {
+    if (on === this.stacked) return;
+    this.stacked = on;
+    this.shelf.visible = on;
+    this.things.forEach((t, i) => { const [x, y, z] = SHELF.places[i]!; if (on) t.group.position.set(x, y, z); else t.group.position.copy(this.home[i]!); });
   }
   enter() { this.yaw.set(this.ask.yaw ?? 0); }
 
   perform(ask: Direction, view: View) {
+    this.stack(!!ask.upright);
+    if (ask.upright) this.scale = Math.min(this.place.w / (SHELF.wide + 0.04), this.place.h / SHELF.high);
     const { dt, time, W, H, pointer } = view, s = this.scale, g = this.bench, u = this.around[0]!, far = H * 2.0826;
     u.uTime.value = time;
     this.lens.x += ((pointer.x / W - 0.5) * pointer.on - this.lens.x) * follow(3, dt);

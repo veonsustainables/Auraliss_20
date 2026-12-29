@@ -20,6 +20,8 @@ export interface Direction {
   /** Motor: 0 to 1, the sensor comes down and closes around it. */
   clamp?: number;
   step?: number; speed?: number; focus?: number; strain?: number;
+  /** Phones. Motor: 1 stands it upright, shaft first, so that all its parts lie one below the other. Goods: 1 puts the things on three shelves instead of one long floor. */
+  upright?: number;
 }
 
 const live = new Map<ActorName, Direction>(), scenes = new Map<ActorName, Map<Element, Direction>>();

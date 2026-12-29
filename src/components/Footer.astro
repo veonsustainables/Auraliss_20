@@ -64,6 +64,20 @@ const rest = nav.filter((item) => !item.children);
   .track::before { content: ''; display: block; width: 1rem; height: 1rem; border-radius: 50%; background: var(--turquoise); transition: transform var(--t-ui) var(--ease-settle), background-color var(--t-react); }
   .switch[aria-checked='true'] .track { background: var(--turquoise); }
   .switch[aria-checked='true'] .track::before { transform: translateX(1.25rem); background: var(--black); }
+  /* Phones: every group is as wide as the page, its links two by two, each as high as a finger needs. */
+  @media (max-width: 63.99rem) {
+    .footer { padding: var(--s6) var(--gutter) calc(var(--s3) + env(safe-area-inset-bottom)); gap: var(--s5); }
+    .top { display: grid; gap: var(--s3); justify-items: start; }
+    .brand { min-height: 2.75rem; display: inline-flex; align-items: center; }
+    .columns { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+    .head { display: flex; align-items: center; min-height: 2.75rem; padding: 0; }
+    ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s3); border-top: 1px solid var(--line-soft); padding-top: var(--s1); }
+    li a { display: flex; align-items: center; min-height: 2.75rem; padding: 0.3rem 0; line-height: 1.25; background: none; }
+    /* Long names need the whole line. */
+    .columns > :is(:first-child, :last-child) ul { grid-template-columns: minmax(0, 1fr); }
+    .placeholder { padding: 0.35rem 0; }
+    .switch { min-height: 3rem; }
+  }
 </style>
 
 <script>

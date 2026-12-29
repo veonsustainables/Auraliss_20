@@ -44,8 +44,8 @@ const { ayam, zyren } = products;
 
   <section class="shot shot--close shot--along pair" data-scene="studio">
     <div class="shot__view"><div class="shot__hold" data-hold data-stay>
-      <Figure who="ayam" left="1%" smallLeft="1rem" held />
-      <Figure who="zyren" right="0" smallRight="1rem" from="right" held />
+      <Figure who="ayam" left="1%" held />
+      <Figure who="zyren" right="0" from="right" held />
     </div></div>
     <ol class="shot__text" data-steps>
       {products.pair.map((row, i) => (
@@ -76,12 +76,20 @@ const { ayam, zyren } = products;
   .twice::before, .twice::after { content: attr(data-text) / ''; position: absolute; inset: 0; opacity: calc((var(--off) - 0.45) * 3); }
   .twice::before { color: var(--turquoise); }
   .twice::after { color: var(--white); transform: translateX(calc(104% + (var(--off) - 0.45) * 12vw)); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .open { min-height: 92svh; }
-    .meet, .meet--right { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 0; }
-    .name { font-size: min(22vw, 12svh); }
-    .gap { padding-bottom: var(--s3); }
+  @media (max-width: 63.99rem) {
+    .open { min-height: 86svh; padding: calc(var(--header-h) + var(--s5)) var(--gutter) var(--s5); gap: var(--s4); }
+    /* First they, then what there is to say about them. */
+    .meet, .meet--right { grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; padding: var(--space-section) var(--gutter); gap: var(--s4); }
+    .meet--right :global(.figure) { order: -1; }
+    .words .lead { max-width: 34rem; }
+    .name { font-size: clamp(3.75rem, 20vw, 7.5rem); }
+    .gap { padding-bottom: 0; }
     /* No room for two of them. */
     .twice::before, .twice::after { content: none; }
+    .pair .shot__hold { display: flex; align-items: end; justify-content: center; gap: 4vw; }
+    .pair .shot__hold > :global(.figure) { margin: 0; }
+    .pair [data-steps] { gap: 0.9rem; }
+    .pair .step { padding: 1.25rem 1.35rem 1.35rem; border-radius: 0.25rem 1.5rem 0.25rem 1.5rem; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+    .pair .step .lead { font-size: var(--size-body); }
   }
 </style>

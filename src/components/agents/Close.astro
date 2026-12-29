@@ -10,7 +10,7 @@ const odd = points[wrong]!;
 ---
 
 <div class="close" data-seq="near">
-  <Figure who="ayam" left="0" smallLeft="0" from="left" held />
+  <Figure who="ayam" left="0" from="left" held />
   <svg class="lights" viewBox="0 0 100 100" aria-hidden="true">
     {points.map((p, i) => i !== wrong && <circle class="light" data-light={p.far.toFixed(2)} cx={p.x.toFixed(2)} cy={p.y.toFixed(2)} r={p.r.toFixed(2)}></circle>)}
     <g data-odd><circle class="light light--odd" cx={odd.x.toFixed(2)} cy={odd.y.toFixed(2)} r="2.1"></circle><circle class="ring" cx={odd.x.toFixed(2)} cy={odd.y.toFixed(2)} r="7"></circle></g>
@@ -23,6 +23,13 @@ const odd = points[wrong]!;
   .light { fill: var(--turquoise); filter: drop-shadow(0 0 1.2px var(--turquoise)); transform-box: fill-box; }
   .light--odd { fill: var(--white); filter: drop-shadow(0 0 2px var(--white)); }
   .ring { fill: none; stroke: var(--white); stroke-width: 0.35; transform-box: fill-box; transform-origin: center; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .lights { width: 46%; top: calc(var(--stand) - 36svh); } }
+  @media (max-width: 63.99rem) {
+    /* He stands on the left, what he looks at on the right. */
+    .close { height: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 5%; }
+    .close > :global(.figure) { margin: 0; }
+    .lights { position: relative; top: auto; width: 100%; max-width: 17rem; justify-self: end; }
+    /* A soft edge for every point is too much work for a phone. */
+    .light, .light--odd { filter: none; }
+  }
   :global(html[data-motion='reduce']) .close, :global(html:not(.js)) .close { min-height: 60svh; }
 </style>

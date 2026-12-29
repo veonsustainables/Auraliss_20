@@ -29,6 +29,7 @@
   --size-lead: clamp(1.125rem, 1.02rem + 0.45vw, 1.625rem);
   --size-body: clamp(1.0625rem, 1.02rem + 0.18vw, 1.25rem);
   --size-small: clamp(0.9375rem, 0.92rem + 0.08vw, 1.0625rem);
+  --size-tag: var(--size-small);
   --weight-display: 180;
   --weight-body: 300;
   --weight-strong: 500;
@@ -80,4 +81,23 @@
   --line-strong: rgb(0 0 0 / 0.5);
 }
 
-@media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { :root { --stature: min(34svh, 72vw); --space-section: max(var(--s6), 9svh); } }
+/* Phones and tablets, everything below 1024 px. One column, never wider than 42rem, with the same edge everywhere. The rule is also in src/motion/tokens.ts. */
+@media (max-width: 63.99rem) {
+  :root {
+    --size-hero: clamp(2.625rem, 1.3rem + 6.4vw, 4.75rem);
+    --size-title: clamp(2rem, 1.35rem + 3vw, 3.25rem);
+    --size-heading: clamp(1.4375rem, 1.2rem + 1.1vw, 1.875rem);
+    --size-lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem);
+    --size-body: 1.0625rem;
+    --size-small: 1rem;
+    /* Words inside a picture. */
+    --size-tag: 0.875rem;
+    --column: 42rem;
+    --gutter: max(1.25rem, (100vw - var(--column)) / 2, env(safe-area-inset-left), env(safe-area-inset-right));
+    --space-section: clamp(3.25rem, 8.5svh, 5.5rem);
+    --header-h: calc(3.75rem + env(safe-area-inset-top));
+    --stature: clamp(13rem, 31svh, 18rem);
+    --s6: 3rem;
+    --s7: 4.5rem;
+  }
+}

@@ -21,9 +21,13 @@ export function talk(el: HTMLElement) {
 export function orbits(el: HTMLElement) {
   const systems = all(el, '.system').map((s, n) => ({ s, way: n ? 1 : -1, words: all(s, 'li').map((w) => ({ w, x: 0, y: 0, a: 0, half: 0, high: 0 })), rings: all(s, '.ring'), core: s.querySelector<HTMLElement>('.core')!, name: [0, 0] })), sky = el.querySelector<HTMLElement>('.sky')!;
   atEnd(() => systems.forEach((q) => { q.s.style.transform = ''; [...q.words.map((o) => o.w), ...q.rings, q.core].forEach((e) => { e.style.transform = ''; e.style.opacity = ''; }); }));
-  let p = 0, unit = 80, turn = 0, flat = 0.55;
-  // On a phone the rings are rounder. In flat ones the first word would always be behind its name.
-  const measure = () => { flat = onPhone() ? 0.82 : 0.55; unit = Math.min(innerWidth * (onPhone() ? 0.115 : 0.084), innerHeight * (onPhone() ? 0.07 : 0.105)); systems.forEach((q) => { q.name = [q.core.offsetWidth / 2, q.core.offsetHeight / 2]; q.words.forEach((o) => { o.half = o.w.offsetWidth / 2; o.high = o.w.offsetHeight / 2; }); }); };
+  if (onPhone()) {
+    // The two circles stand one below the other. The lower one rises until they share what is in the middle.
+    scrub(el, (v) => systems.forEach((q) => { const near = soft(part(v, 0, 0.9)); q.s.style.transform = near >= 1 || q.way < 0 ? '' : `translateY(${((1 - near) * 5).toFixed(2)}rem)`; q.words.forEach((o, i) => { o.w.style.opacity = soft(part(v, 0.35 + i * 0.12, 0.65 + i * 0.12)).toFixed(3); }); }));
+    return;
+  }
+  let p = 0, unit = 80, turn = 0;
+  const flat = 0.55, measure = () => { unit = Math.min(innerWidth * 0.084, innerHeight * 0.105); systems.forEach((q) => { q.name = [q.core.offsetWidth / 2, q.core.offsetHeight / 2]; q.words.forEach((o) => { o.half = o.w.offsetWidth / 2; o.high = o.w.offsetHeight / 2; }); }); };
   const draw = () => {
     const near = soft(part(p, 0.18, 0.82)), away = mix(sky.clientWidth / unit / 3.4, 1.15, near) * unit;
     for (const q of systems) {
@@ -56,7 +60,8 @@ export function orbits(el: HTMLElement) {
 export function measure(el: HTMLElement) {
   const groups = all<SVGGElement>(el, '[data-dimension]'), labels = all(el, '.label'), svg = el.querySelector('svg')!;
   // The same machine stands open in the section above. Here it is closed and seen from the side.
-  ScrollTrigger.create({ trigger: el, start: 'top 96%', onEnter: () => direct('motor', { apart: 0, yaw: -4, focus: 0 }), onLeaveBack: () => direct('motor', { apart: 1, yaw: -20 }) });
+  // On a phone it is a second one, because both can be on the screen together.
+  if (!onPhone()) ScrollTrigger.create({ trigger: el, start: 'top 96%', onEnter: () => direct('motor', { apart: 0, yaw: -4, focus: 0 }), onLeaveBack: () => direct('motor', { apart: 1, yaw: -20 }) });
   atEnd(() => groups.forEach((g) => all<SVGElement>(g, '.tip').forEach((t) => { t.style.opacity = ''; })));
   scrub(svg, (p) => groups.forEach((g, i) => {
     const a = 0.08 + i * 0.26, lead = settle(part(p, a, a + 0.2)), line = settle(part(p, a + 0.1, a + 0.36)), end = part(p, a + 0.2, a + 0.28);
@@ -64,7 +69,7 @@ export function measure(el: HTMLElement) {
     all<SVGPathElement>(g, '.half').forEach((l) => trace(l, line));
     all<SVGElement>(g, '.tip').forEach((t) => { t.style.opacity = String(end); });
     show(labels[i]!, soft(part(p, a + 0.16, a + 0.3)), 0);
-  }), { from: 'top 70%', to: 'center 46%' });
+  }), onPhone() ? { from: 'top 88%', to: 'bottom 62%' } : { from: 'top 70%', to: 'center 46%' });
 }
 
 export function tree(el: HTMLElement) {
@@ -93,8 +98,8 @@ export function dial(el: HTMLElement) {
     wheel.style.transform = `rotate(${(60 - 60 * swing(turns[0]!) - 120 * (swing(turns[1]!) + swing(turns[2]!))).toFixed(2)}deg)`;
     bolt.style.transform = moving === undefined ? '' : `translateY(${(-16 * Math.min(1, moving * 6, (1 - moving) * 6)).toFixed(1)}px)`;
     mark(rows, 'data-active', i); mark(names, 'data-active', i); mark(parts, 'data-on', moving === undefined ? i : -1);
-    // On a phone the words stand under the wheel and come into the window later than it does.
-  }, onPhone() ? { from: 'top 44%', to: 'bottom 50%' } : {});
+    // On a phone the words stand under the wheel, and both are on the screen together.
+  }, onPhone() ? { from: 'top 66%', to: 'top 14%', trigger: el.querySelector('.face')! } : {});
 }
 
 export function gates(el: HTMLElement) {

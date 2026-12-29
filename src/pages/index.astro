@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import Closing from '../components/Closing.astro';
 import Figure from '../components/Figure.astro';
 import Mark from '../components/Mark.astro';
+import Chain from '../components/factory/Chain.astro';
 import Motif from '../components/factory/Motif.astro';
 import PostCard from '../components/PostCard.astro';
 import Graph from '../components/seq/Graph.astro';
@@ -16,6 +17,7 @@ import { pages } from '../data/pages';
 import { researchTopics } from '../data/research';
 import { site } from '../data/site';
 
+const chain = 'Sensors on an existing pump, the AURALISS unit that reads them, and a phone that shows the live data';
 const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 3);
 ---
 
@@ -36,7 +38,8 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   </section>
 
   <section class="section work" data-scene="hall" data-act="home/automation">
-    <Motif class="machine" label="Sensors on an existing pump, the AURALISS unit that reads them, and a phone that shows the live data" />
+    <Motif class="machine" label={chain} />
+    <Chain label={chain} />
     <Figure who="ayam" column describe />
     <div class="words">
       <h2 class="title" data-reveal>{work.automation.title}</h2>
@@ -73,8 +76,8 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
     <p class="big" aria-hidden="true"><span data-reveal>{showcase.first}</span><span data-reveal="0.15">{showcase.second}</span><span data-reveal="0.3">{showcase.third}</span></p>
     <!-- The work and the decision stand beside the last line: in one place. -->
     <div class="both" data-stay>
-      <Figure who="zyren" left="2vw" smallLeft="4vw" from="left" held />
-      <Figure who="ayam" right="49vw" smallRight="6vw" from="back" held />
+      <Figure who="zyren" left="2vw" from="left" held />
+      <Figure who="ayam" right="49vw" from="back" held />
     </div>
   </section>
 
@@ -178,25 +181,37 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   .name { font-weight: var(--weight-strong); }
   .team li p { line-height: 1.45; }
 
-  @media (min-width: 54.01rem) and (max-height: 46rem), (min-width: 36.01rem) and (min-aspect-ratio: 1001/1000) and (max-height: 46rem) { .hero .huge { font-size: min(var(--size-hero), 13svh); } .hero .words { gap: var(--s3); } }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .hero { min-height: 100svh; padding-bottom: var(--s5); }
-    .about { min-height: 0; }
-    /* She stands between the two, so there are words beside her as long as she is on the screen. */
-    .about .lead { order: 10; }
-    .hero .huge { font-size: clamp(2.1rem, min(12.2vw, 7.4svh), 5rem); }
-    .hero .words { gap: var(--s3); }
-    .work, .work--twin { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 0; }
-    .machine { height: 46svh; margin: 0 calc(var(--gutter) * -0.6); }
-    .pair > :global(.mark) { height: 24svh; }
-    .work--twin .words { order: 0; }
-    .needs a { grid-template-columns: 1fr; }
-    .showcase { min-height: 82svh; }
-    .big { font-size: min(13.4vw, 10svh); }
+  @media (min-width: 64rem) and (max-height: 46rem) { .hero .huge { font-size: min(var(--size-hero), 13svh); } .hero .words { gap: var(--s3); } }
+  @media (max-width: 63.99rem) {
+    .hero { min-height: 100svh; padding-bottom: calc(var(--s5) + env(safe-area-inset-bottom)); }
+    .hero .huge { font-size: clamp(2.5rem, min(12.4vw, 13svh), 5.25rem); }
+    .words, .hero .words { gap: var(--s3); }
+    .words > div:last-child { margin-top: var(--s2); }
+    .about { min-height: 0; gap: var(--s4); }
+    .statement { font-size: clamp(1.75rem, 1.1rem + 2.9vw, 2.75rem); line-height: 1.12; max-width: 24ch; }
+    /* Words, then somebody in a place of their own, then the picture. */
+    .work, .work--twin { min-height: 0; padding-block: var(--space-section); grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+    .work .words { order: -1; }
+    .pair { gap: var(--s2); }
+    .pair > :global(.mark) { height: clamp(11rem, 26svh, 16rem); }
+    .work--twin > :global(.figure) { order: 2; }
+    .needs { gap: var(--s4); }
+    .needs a { grid-template-columns: minmax(0, 1fr); padding: 1.25rem 0; }
+    .showcase { min-height: 0; padding: var(--space-section) var(--gutter); display: grid; gap: var(--s5); }
+    .big { font-size: calc((100vw - 2 * var(--gutter)) * 0.137); }
     .big span:nth-child(3) { margin-top: 0; }
-    .quotes ul { grid-template-columns: 1fr; gap: var(--s6); }
-    .research { grid-template-columns: 1fr; }
+    .both { position: relative; inset: auto; height: auto; display: flex; align-items: end; justify-content: center; }
+    .both > :global(.figure) { margin: 0; }
+    .head { display: grid; gap: var(--s3); margin-bottom: var(--s5); }
+    .head p { max-width: 34rem; }
+    .quotes { padding-top: var(--space-section); }
+    .quotes ul { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+    figure { gap: var(--s4); padding-top: 1.25rem; }
+    .research { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
     .research .title { position: static; }
+    .research .rows { margin-bottom: var(--s4); }
+    .blog li :global(.post) { min-height: 0; }
+    .team ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s3); }
   }
   :global(html[data-motion='reduce']) .research .title { position: static; }
   :global(html[data-motion='reduce']) .about, :global(html:not(.js)) .about { min-height: 0; padding-bottom: var(--space-section); }

@@ -23,14 +23,20 @@ svg.plot { width: 100%; height: auto; overflow: visible; }
 .frame[data-sweep] { position: relative; }
 .frame[data-sweep]::after { content: ''; position: absolute; inset: 0 auto 0 var(--sweep, 0%); width: 38%; translate: -100%; background: linear-gradient(90deg, transparent, rgb(44 221 203 / 0.28) 70%, rgb(255 255 255 / 0.95)); border-right: 2px solid var(--turquoise); opacity: var(--lit, 0); pointer-events: none; }
 
-@media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-  .seq__hold { gap: var(--s4); }
+@media (max-width: 63.99rem) {
+  /* As high as what is in it, and it scrolls like everything else. */
+  .seq, .seq--turns, .seq--pass { height: auto; padding: var(--space-section) var(--gutter); }
+  /* Said three times, so that it also counts where a section arranges its own columns for a laptop. */
+  .seq__hold.seq__hold.seq__hold { position: relative; height: auto; min-height: 0; padding: 0; gap: var(--s4); grid-template: none; grid-template-columns: var(--columns, minmax(0, 1fr)); align-content: start; }
   .band { gap: var(--s5); }
+  .seq h2, .band h2 { max-width: 18ch; }
+  .seq__note { font-size: var(--size-tag); }
 }
 
 /* Still versions: the finished picture, in the normal flow of the page. */
 html[data-motion='reduce'] .seq, html:not(.js) .seq { height: auto; }
 html[data-motion='reduce'] .seq__hold, html:not(.js) .seq__hold { position: relative; height: auto; padding: var(--space-section) 0; }
+@media (max-width: 63.99rem) { html[data-motion='reduce'] .seq__hold, html:not(.js) .seq__hold { padding: 0; } }
 
 /* Words that take turns in one place, in scenes that hold still. Without motion they stand below each other. */
 .captions { display: grid; }
@@ -38,11 +44,17 @@ html[data-motion='reduce'] .seq__hold, html:not(.js) .seq__hold { position: rela
 html.js:not([data-motion='reduce']) .captions > :not([data-active]) { opacity: 0; visibility: hidden; transform: translateY(1.25rem); transition: opacity 0.25s, transform 0.25s, visibility 0s 0.25s; }
 html[data-motion='reduce'] .captions, html:not(.js) .captions { gap: var(--s5); }
 html[data-motion='reduce'] .captions > *, html:not(.js) .captions > * { grid-area: auto; }
+/* On a phone nothing takes turns: they stand below each other. */
+@media (max-width: 63.99rem) {
+  .captions { gap: var(--s4); }
+  .captions > * { grid-area: auto; }
+  html.js:not([data-motion='reduce']) .captions > :not([data-active]) { opacity: 1; visibility: visible; transform: none; }
+}
 
 /* The large name at the top of a product page. */
 .name-big { font-size: min(calc(var(--size-hero) * 1.35), 24svh); line-height: 0.9; letter-spacing: -0.05em; margin-left: -0.05em; }
 .name-big--long { font-size: min(calc(var(--size-hero) * 1.12), 20svh); }
-@media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .name-big { font-size: min(var(--name, 24vw), 13svh); } .name-big--long { font-size: min(19.5vw, 11svh); } }
+@media (max-width: 63.99rem) { .name-big { font-size: clamp(4rem, var(--name, 23vw), 9rem); } .name-big--long { font-size: clamp(3.4rem, 18.5vw, 8rem); } }
 
 /* Rows whose second half is a link. */
 .rows dd a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }

@@ -158,37 +158,40 @@ html.js:not([data-motion='reduce']) .step:not([data-active]) { opacity: 0.22; }
 .rows :is(dt, h3) { font-size: var(--size-heading); font-weight: var(--weight-display); line-height: 1.15; letter-spacing: -0.02em; }
 .rows :is(dd, p) { margin: 0; color: var(--text-soft); line-height: 1.5; }
 dl { margin: 0; }
-@media (min-width: 54.01rem), (min-width: 36.01rem) and (min-aspect-ratio: 1001/1000) { .rows > * { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (min-width: 64rem) { .rows > * { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
-@media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-  /* Phones: the picture keeps the upper half. Each step sits in the lower half and fades as the next one arrives. */
-  .shot, .shot--left { display: block; }
-  .shot__view { position: absolute; inset: 0; }
-  .shot__text > * { min-height: 100svh; align-content: end; padding: 0 0 var(--s6); gap: var(--s3); }
-  /* On phones the picture stands on a floor of its own, above the words. */
-  .shot__hold { --stand: 53svh; }
-  /* So close that the next words are there before the last ones fade under the picture. */
-  .shot--close, .shot--along { --gap: 34svh; }
-  .shot--close [data-steps] { padding: 0; }
-  .shot--close [data-steps] > * { min-height: var(--gap); padding: 0 0 var(--s5); margin: 0; }
-  html.js:not([data-motion='reduce']) .shot--close [data-steps] > :first-child { min-height: 100svh; }
-  /* With somebody in the picture it is only as high as they are, and the words follow right under them. */
-  .shot--along, .shot--intro { --stand: calc(var(--header-h) + var(--stature) + 2svh); --under: max(34svh, 15rem); }
-  :is(.shot--along, .shot--intro) .shot__hold { --stand: inherit; height: calc(var(--stand) + var(--under)); }
-  html.js:not([data-motion='reduce']) :is(.shot--along, .shot--intro) [data-steps] > :first-child { min-height: calc(var(--stand) + var(--under)); }
-  /* The room for the header above them is only needed while they hold still. Until then the words before stand there. */
-  html.js:not([data-motion='reduce']) :is(.shot--along, .shot__intro + .shot__view, .shot__intro ~ .shot__text) { margin-top: calc(var(--header-h) * -0.6); }
-  .shot--intro, .shot--intro.shot--left { display: grid; grid-template: auto auto / minmax(0, 1fr); gap: 0; }
-  .shot--intro .shot__intro, .shot--intro.shot--left .shot__intro { grid-column: 1; min-height: 0; padding: var(--space-section) 0 0; }
-  .shot--intro .shot__view, .shot--left.shot--intro .shot__view { position: relative; grid-area: 2 / 1; }
-  .shot--intro .shot__text, .shot--left.shot--intro .shot__text { grid-area: 2 / 1; }
+/* A picture that is drawn twice: once lying for a laptop, once standing for a phone. */
+@media (min-width: 64rem) { .only-phone { display: none !important; } }
+@media (max-width: 63.99rem) {
+  .only-wide { display: none !important; }
+  /* A box that only a laptop needs. On a phone what is in it stands in the section itself, so that words and pictures can take turns. */
+  .loose { display: contents !important; }
+}
+
+/* Phones and tablets: one column. Nothing holds still, nothing is laid over anything. Words, then their picture, then the next words. */
+@media (max-width: 63.99rem) {
+  html { scroll-padding-top: calc(var(--header-h) + 1rem); }
+  .button { min-height: 3.25rem; padding: 0 1.625rem; }
+  .huge { font-size: var(--size-hero); }
+  .title { max-width: 18ch; }
+  .lead { max-width: 36rem; }
+  .shot, .shot--left, .shot--intro.shot--left { display: grid; grid-template: none; grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding: var(--space-section) var(--gutter); }
+  .shot.shot.shot :is(.shot__view, .shot__text, .shot__intro) { grid-area: auto; min-height: 0; padding: 0; }
+  .shot__intro { display: grid; justify-items: start; gap: var(--s3); }
+  .shot__hold { position: relative; height: auto; }
+  .shot__text > * { min-height: 0; padding: 0; gap: var(--s3); }
+  .shot [data-steps] { display: grid; gap: var(--s5); padding: 0; }
+  .shot [data-steps] > *, .shot [data-steps] > :where(:first-child) { min-height: 0; margin: 0; padding: 0; }
+  :is(.shot--along, .shot--intro) .step :is(h2, h3), .step h2 { font-size: var(--size-title); max-width: 18ch; }
+  .step h3, :is(.shot--along, .shot--intro) .step h3 { font-size: var(--size-heading); max-width: 24ch; line-height: 1.12; }
+  :is(.shot--along, .shot--intro) .step .lead { font-size: var(--size-lead); max-width: 36rem; }
   .step { transition: none; }
-  html.js:not([data-motion='reduce']) :is(.shot__text > *, .shot__text > .step) { opacity: var(--rise, 1); }
-  html[data-motion='reduce'] .shot__view, html:not(.js) .shot__view { position: relative; inset: auto; }
-  html[data-motion='reduce'] .shot__hold, html:not(.js) .shot__hold { position: relative; height: auto; margin-bottom: var(--s4); }
-  html[data-motion='reduce'] .first .shot__text > *, html:not(.js) .first .shot__text > * { min-height: 100svh; }
-  html[data-motion='reduce'] .shot__hold[data-stay], html:not(.js) .shot__hold[data-stay] { height: calc(var(--stature) + var(--s5)); --stand: calc(var(--stature) + var(--s3)); }
-  html[data-motion='reduce'] .shot__text > *, html:not(.js) .shot__text > * { min-height: 0; padding: var(--s5) 0; }
+  html.js:not([data-motion='reduce']) .step:not([data-active]) { opacity: 1; }
+  .rows > * { padding: 1.25rem 0; }
+  /* The light that runs around a panel would be painted again for every picture. Here it rests in a corner. */
+  .card::before { animation: none; --turn: 210deg; }
+  /* A line that a phone reads out of a drawing. */
+  svg text { font-weight: 400; }
 }
 
 .cursor { position: fixed; top: 0; left: 0; z-index: var(--z-cursor); width: 2.5rem; height: 2.5rem; pointer-events: none; opacity: 0; transition: opacity var(--t-react); }

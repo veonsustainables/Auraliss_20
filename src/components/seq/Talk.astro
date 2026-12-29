@@ -32,8 +32,13 @@ const { title, note, lines } = products.talk;
   li[data-who='zyren'] p { justify-self: end; text-align: right; }
   svg { width: 100%; height: 14px; overflow: visible; }
   i { position: absolute; bottom: 2px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--white); box-shadow: 0 0 1.2rem 0.3rem var(--turquoise); opacity: 0; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .call { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; gap: var(--s6) 0; margin: 0; }
-    ol { grid-column: 1 / 3; gap: var(--s5); padding: 0; }
+  @media (max-width: 63.99rem) {
+    /* He speaks from above, she answers from below. Between them, line by line, what they say. */
+    .call { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: var(--s4); margin: 0; }
+    .call > :global(.figure:first-child) { justify-self: start; margin-left: 4%; }
+    .call > :global(.figure:last-child) { justify-self: end; margin-right: 4%; }
+    ol { gap: var(--s4); padding: 0; }
+    li { gap: var(--s2); }
+    li p { max-width: 86%; }
   }
 </style>

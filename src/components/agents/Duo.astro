@@ -19,8 +19,8 @@ import { pages } from '../../data/pages';
       <div class="spot spot--a" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div>
       <div class="spot spot--z" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div>
       <div class="words"><h2>{agents.duo.title}</h2><p class="lead">{agents.duo.text}</p></div>
-      <Figure who="ayam" left="calc(60% - var(--stature) * 0.25)" smallLeft="calc(27% - var(--stature) * 0.25)" held describe />
-      <Figure who="zyren" from="right" left="calc(86% - var(--stature) * 0.3)" smallLeft="calc(74% - var(--stature) * 0.3)" held describe />
+      <Figure who="ayam" left="calc(60% - var(--stature) * 0.25)" held describe />
+      <Figure who="zyren" from="right" left="calc(86% - var(--stature) * 0.3)" held describe />
     </div>
   </div>
 </section>
@@ -40,15 +40,20 @@ import { pages } from '../../data/pages';
   .cone { position: absolute; inset: 0; background: linear-gradient(rgb(44 221 203 / 0.32), rgb(44 221 203 / 0.14) 40%, transparent 61%); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); filter: blur(10px); opacity: var(--on); }
   .spot--a .cone { background: linear-gradient(rgb(44 221 203 / 0.32), rgb(44 221 203 / 0.15) 52%, transparent 74%); }
   .pool { position: absolute; left: 0; right: 0; bottom: 0; height: 9svh; translate: 0 50%; border-radius: 50%; border: 1.5px solid rgb(44 221 203 / 0.75); background: radial-gradient(closest-side, rgb(44 221 203 / 0.3), rgb(44 221 203 / 0.08)); box-shadow: 0 0 4rem rgb(44 221 203 / 0.35); opacity: calc(0.35 + var(--on) * 0.65); scale: calc(0.86 + var(--on) * 0.14); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+  @media (max-width: 63.99rem) {
     .opening, .words { max-width: none; }
-    .opening { height: auto; min-height: 62svh; }
-    .opening h1 { font-size: min(11.4vw, 6.4svh); }
-    /* The words, and both of them right under the words. */
-    .seq__hold { height: 78svh; --floor: 72svh; padding-top: 5svh; }
-    .spot { height: calc(var(--floor) + 34svh); top: -34svh; } .spot--a { left: 27%; } .spot--z { left: 74%; }
-    .cone, .spot--a .cone { background: linear-gradient(transparent, rgb(44 221 203 / 0.26) 28%, transparent 68%); }
-    .pool { height: 5svh; }
+    .opening { height: auto; min-height: 100svh; align-content: center; padding: calc(var(--header-h) + var(--s4)) 0 var(--s5); }
+    .opening h1 { font-size: var(--size-hero); }
+    /* The words, and both of them right below, each on a floor of light. */
+    .floor { padding-bottom: var(--space-section); }
+    .seq__hold { --columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .words { grid-column: 1 / 3; }
+    .seq__hold > :global(.figure) { grid-row: 2; z-index: 1; margin: 0; }
+    .seq__hold > :global(.figure--ayam) { grid-column: 1; } .seq__hold > :global(.figure--zyren) { grid-column: 2; }
+    .spot { position: relative; inset: auto; left: auto !important; translate: none; grid-row: 2; align-self: end; justify-self: center; width: min(100%, 11rem); height: calc(var(--stature) * 1.1); }
+    .spot--a { grid-column: 1; } .spot--z { grid-column: 2; }
+    .cone, .spot--a .cone { filter: none; background: linear-gradient(transparent, rgb(44 221 203 / 0.2) 30%, transparent 78%); }
+    .pool { height: 2.75rem; box-shadow: none; }
   }
   :global(html[data-motion='reduce']) .duo .seq__hold, :global(html:not(.js)) .duo .seq__hold { height: 100svh; padding: calc(var(--header-h) + 6svh) 0 0; }
 </style>

@@ -23,7 +23,10 @@ const ticks = Array.from({ length: 72 }, (_, i) => ({ a: i * 5, long: i % 18 ===
   .tick { stroke: rgb(255 255 255 / 0.6); stroke-width: 0.9; }
   .tick--long { stroke: var(--turquoise); stroke-width: 2.2; }
   .dot { fill: var(--white); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .turn { --wide: 40svh; } }
+  @media (max-width: 63.99rem) {
+    .turn { height: auto; padding-bottom: 2.25rem; --wide: 19rem; }
+    .disc { top: auto; bottom: calc(2.25rem - var(--wide) / 2); }
+  }
   /* Without motion nothing turns, and the same picture of him stands right above, on the first screen. */
   :global(html[data-motion='reduce']) .turn, :global(html:not(.js)) .turn { display: none; }
 </style>

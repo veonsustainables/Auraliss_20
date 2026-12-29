@@ -22,7 +22,7 @@ import { weather, weatherKeys, type Weather, type WeatherName } from './weather'
 const FOV = 27;
 
 export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
-  const coarse = matchMedia('(pointer: coarse)').matches, small = Math.min(innerWidth, innerHeight) < 640 || (coarse && innerWidth < 1000);
+  const narrow = matchMedia(phone), coarse = matchMedia('(pointer: coarse)').matches, small = narrow.matches || Math.min(innerWidth, innerHeight) < 640;
   const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: false });
   renderer.setClearColor(0x000000, 0);
   renderer.autoClear = false;
@@ -30,7 +30,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
   let ratio = 1, quality = 1;
   const MOST = 4.4e6;
 
-  const picture = createPicture(renderer, small ? 2 : 4), atmosphere = createAtmosphere(videos), motes = createMotes(small ? 46 : 90, picture.uniforms.uSections);
+  const picture = createPicture(renderer, small ? 2 : 4, narrow.matches), atmosphere = createAtmosphere(videos), motes = createMotes(narrow.matches ? 22 : small ? 46 : 90, picture.uniforms.uSections);
   const front = new Scene(), actors = new Scene(), camera = new PerspectiveCamera(FOV, 1, 100, 20000);
   front.add(motes.points);
   const env = makeStudio(renderer);
@@ -38,12 +38,11 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
   key.position.set(-0.5, 1.1, 0.9);
   actors.add(key, rim, fill);
 
-  const narrow = matchMedia(phone);
   let W = 1, H = 1;
   function resize() {
     W = canvas.clientWidth || innerWidth;
     H = canvas.clientHeight || innerHeight;
-    ratio = Math.min(devicePixelRatio, small ? 1.6 : 1.75, Math.sqrt(MOST / (W * H))) * quality;
+    ratio = Math.min(devicePixelRatio, narrow.matches ? 1.5 : small ? 1.6 : 1.75, Math.sqrt(MOST / (W * H))) * quality;
     renderer.setPixelRatio(ratio);
     renderer.setSize(W, H, false);
     picture.resize(W, H, ratio);
@@ -63,7 +62,8 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
   const cast = new Map<ActorName, Actor>(), making = new Map<ActorName, Promise<void>>();
   /** One after the other. Otherwise the first picture of one waits until the shaders of the next one are ready, and the page with it. */
   let turn: Promise<void> = Promise.resolve();
-  async function make(name: ActorName): Promise<Actor> {
+  async function make(key: ActorName): Promise<Actor> {
+    const name = key.split('#')[0] as ActorName;
     if (name === 'zyren' || name === 'ayam') {
       return name === 'zyren' ? new (await import('./characters/zyren')).ZyrenActor(env, small) : new (await import('./characters/ayam')).AyamActor(env, small);
     }
@@ -73,6 +73,8 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     }
     return new (await import('./machines/goods')).GoodsActor(env);
   }
+  /** On a phone two places of one machine can be on the screen together, because nothing holds still. The second one then has a machine of its own (`data-copy`). */
+  const keyOf = (el: HTMLElement) => `${el.dataset.actor!}${narrow.matches && el.dataset.copy ? `#${el.dataset.copy}` : ''}` as ActorName;
   function need(name: ActorName) {
     let job = making.get(name);
     if (!job) {
@@ -84,7 +86,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
           await prepare(renderer, actor.shadow, actors, camera, picture.layer);
         }));
         cast.set(name, actor);
-        actor.setMarks(marks.filter((m) => m.el.dataset.actor === name));
+        actor.setMarks(marks.filter((m) => keyOf(m.el) === name));
         fresh.set(name, 0);
       });
       making.set(name, job);
@@ -103,28 +105,38 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
   /** The texts of a section somebody has something to do beside (`data-act`, an address in src/data/moments.ts). */
   function blocksOf(mark: HTMLElement, section: HTMLElement): Block[] {
     const who = mark.dataset.actor as 'ayam' | 'zyren';
-    if (mark.dataset.moment) return [{ el: mark, moment: JSON.parse(mark.dataset.moment) as Moment, below: false }];
+    if (mark.dataset.moment) return [{ el: mark, moment: JSON.parse(mark.dataset.moment) as Moment }];
+    // On a phone they stand between two blocks of text, and there is one calm action for each place: the first one of the section, or the one the place names itself.
+    if (narrow.matches) {
+      const address = mark.dataset.actSmall ?? [section, ...section.querySelectorAll<HTMLElement>('[data-act]')].map((el) => el.dataset.act).find((a) => a && momentOf(a, who)), moment = address ? momentOf(address, who) : undefined;
+      if (!moment?.walks) return moment ? [{ el: mark, moment }] : [];
+    }
     return [...(section.dataset.act ? [section] : []), ...section.querySelectorAll<HTMLElement>('[data-act]')].flatMap((el) => {
       const moment = momentOf(el.dataset.act!, who), track = el.closest<HTMLElement>('[data-track]') ?? undefined, span = el.dataset.span?.split(' ').map(Number) as [number, number] | undefined;
-      return moment ? [{ el, moment, below: !!el.closest('[data-steps]'), track, span }] : [];
+      return moment ? [{ el, moment, track, span }] : [];
     });
   }
 
+  const coming = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { coming.unobserve(e.target); need(keyOf(e.target as HTMLElement)).catch((error: unknown) => console.warn('A model could not be loaded.', error)); } }, { rootMargin: '150% 0%' });
   /** Reads the sections and marks of the current page. Returns when its actors are ready. */
   function setPage() {
-    sections = [...document.querySelectorAll<HTMLElement>('[data-scene]')].map((el) => ({ el, hold: el.querySelector<HTMLElement>('[data-hold]') ?? el, air: { ...weather[el.dataset.scene as WeatherName], ...JSON.parse(el.dataset.air ?? '{}') }, video: Number(el.dataset.video ?? 0) }));
+    sections = [...document.querySelectorAll<HTMLElement>('[data-scene]')].filter((el) => el.getClientRects().length).map((el) => ({ el, hold: [...el.querySelectorAll<HTMLElement>('[data-hold]')].find((h) => h.getClientRects().length) ?? el, air: { ...weather[el.dataset.scene as WeatherName], ...JSON.parse(el.dataset.air ?? '{}') }, video: Number(el.dataset.video ?? 0) }));
     lights = [...document.querySelectorAll<HTMLElement>('[data-ground="light"]')];
     quiets = [...document.querySelectorAll<HTMLElement>('[data-quiet]')];
-    marks = [...document.querySelectorAll<HTMLElement>('[data-actor]')].map((el) => {
-      const section = el.closest<HTMLElement>('section') ?? el, sticky = el.closest<HTMLElement>('.shot__hold, .seq__hold'), { ask, enter, from, after, at } = el.dataset;
+    // A place that this layout does not show has no box, and nobody is asked for it.
+    marks = [...document.querySelectorAll<HTMLElement>('[data-actor]')].filter((el) => el.getClientRects().length).map((el) => {
+      const section = el.closest<HTMLElement>('section') ?? el, held = el.closest<HTMLElement>('.shot__hold, .seq__hold'), sticky = held?.getClientRects().length ? held : null, { ask, enter, from, after, at } = el.dataset;
       return { el, section, ask: JSON.parse(ask ?? '{}'), enter: enter ?? 'here', blocks: blocksOf(el, section), hold: sticky ?? section, holds: !!sticky, from: (from ?? 'back') as MarkData['from'], after: after !== undefined, at: at ? Number(at) : undefined };
     });
     lastScroll = scrollY;
-    for (const [name, actor] of cast) actor.setMarks(marks.filter((m) => m.el.dataset.actor === name));
-    const names = [...new Set(marks.map((m) => m.el.dataset.actor as ActorName))];
-    const near = (name: ActorName) => marks.some((m) => { const r = m.el.getBoundingClientRect(); return m.el.dataset.actor === name && r.top < H * 0.98 && r.bottom > 0; });
+    for (const [name, actor] of cast) actor.setMarks(marks.filter((m) => keyOf(m.el) === name));
+    const names = [...new Set(marks.map((m) => keyOf(m.el)))];
+    coming.disconnect();
+    const near = (name: ActorName) => marks.some((m) => { const r = m.el.getBoundingClientRect(); return keyOf(m.el) === name && r.top < H * 0.98 && r.bottom > 0; });
     // What this screen shows comes first. The rest follows at once, long before its section arrives. `all` tells when everybody is there.
-    const ready = Promise.all(names.filter(near).map(need)), all = ready.then(() => Promise.all(names.map(need)));
+    // A phone asks for somebody only when their place is one and a half screens away.
+    const ready = Promise.all(names.filter(near).map(need)), all = narrow.matches ? ready : ready.then(() => Promise.all(names.map(need)));
+    if (narrow.matches) marks.forEach((m) => coming.observe(m.el));
     return { ready: ready.then(() => {}), all: all.then(() => {}) };
   }
 
@@ -195,8 +207,13 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
   const touch = (e: TouchEvent) => { const t = e.touches[0]; if (t) Object.assign(aim, { x: t.clientX, y: t.clientY, on: 1 }); else aim.on = 0; };
   for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) addEventListener(type, touch, { passive: true });
 
-  let running = false, last = 0, slow = 0, checked = 0, time = 0, shown = 0, held = false, stale = false;
+  let running = false, last = 0, before = 0, rested = false, slow = 0, checked = 0, time = 0, shown = 0, held = false, stale = false;
   const tick = (seconds: number) => {
+    const beat = seconds - before;
+    before = seconds;
+    // On a phone the air alone, on a page that rests, is drawn every second time. Nobody sees it, and the battery lasts longer.
+    if (narrow.matches && !held && !stale && !shown && !rested && scrollY === lastScroll && mood.dark < 0.01) { rested = true; return; }
+    rested = false;
     // A new size empties the canvas, so it is only ever set right before the next picture is drawn. Between two pictures it would show as a flash.
     if (stale) { stale = false; resize(); }
     const raw = seconds - last, dt = held ? 0 : clamp(raw, 0.001, 0.05);
@@ -232,7 +249,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     for (const [name, actor] of cast) {
       if (held && name !== 'ayam' && name !== 'zyren') { actor.root.visible = actor.shadow.visible = false; continue; }
       actor.update(view);
-      if (actor.visible && (name === 'ayam' || name === 'zyren')) any = 1;
+      if (actor.visible && !narrow.matches && (name === 'ayam' || name === 'zyren')) any = 1;
       else if (actor.visible) { fresh.set(name, Math.min(1, (fresh.get(name) ?? 0) + dt / 1.1)); any = Math.max(any, smooth(fresh.get(name)!)); }
     }
     shown = any;
@@ -254,7 +271,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     renderer.render(front, camera);
 
     // On a machine that stays slow, lower the resolution in steps instead of dropping frames.
-    if (time > 5 && raw < 0.25) { checked++; if (raw > 0.0215) slow++; }
+    if (time > 5 && beat < 0.25) { checked++; if (beat > 0.0215) slow++; }
     if (checked === 120) { if (slow > 60 && ratio > 0.6 && W * H * ratio * ratio > 6e5) { quality *= 0.84; stale = true; } slow = checked = 0; }
   };
 
@@ -266,7 +283,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
 
   return {
     setPage,
-    start() { if (running) return; running = true; last = gsap.ticker.time; gsap.ticker.add(tick); },
+    start() { if (running) return; running = true; last = before = gsap.ticker.time; gsap.ticker.add(tick); },
     stop() { running = false; gsap.ticker.remove(tick); },
     /** For tests: the background and the small motion of the characters hold still and the machines are gone, so that two pictures of an action can be compared. */
     hold(on: boolean) { held = on; if (on) { time = 0; atmosphere.rest(); } },
@@ -274,6 +291,8 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     renderer, layer: picture.layer,
     inspect: () => ({ ratio, time, seen, air: { ...now }, actors: Object.fromEntries([...cast].map(([name, a]) => [name, { visible: a.visible, spot: a.spot.toArray(), scale: a.scale, floor: a.floor, mark: a.mark?.el.className ?? null }])) }),
     actors: cast,
+    /** For tests: who has been asked for and is not there yet. */
+    waiting: () => [...making.keys()].filter((name) => !cast.has(name)),
   };
 }
 export type Stage = Awaited<ReturnType<typeof createStage>>;
