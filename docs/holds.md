@@ -1,5 +1,7 @@
 # Where the page is held
 
+**Since 30 December 2026 nothing holds still on a phone, except Zyren's six steps on her page, for one extra screen.** The tables below are about the laptop version, and about phones before that day. See [mobile.md](mobile.md).
+
 ## Now (fix brief 3, 29 December 2026)
 
 No page waits for a character any more. All 21 holds and all the extra room in the lists below are gone, with one exception that was to stay: Zyren's walk.

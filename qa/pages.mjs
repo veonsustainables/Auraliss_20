@@ -111,7 +111,7 @@ async function check({ path, size: [W, H] }) {
     for (const m of moved) { still = m ? 0 : still + 1; longest = Math.max(longest, still); }
     say('dead', longest <= 4, `${name} ${pin.name}: nothing moves for ${((longest * pin.long) / 8 / H).toFixed(2)} screens (${moved.map((m) => (m ? 'x' : '-')).join('')})`);
   }
-  const cast = ['ayam', 'zyren'].filter((who) => loaded.some((u) => new RegExp(`/${who}\\.[^/]*\\.js`).test(u))).join(), want = !WITH.includes(path) ? '' : path.endsWith('/ayam') ? 'ayam' : path.endsWith('/zyren') ? 'zyren' : 'ayam,zyren';
+  const cast = ['ayam', 'zyren'].filter((who) => loaded.some((u) => new RegExp(`/${who}\\.[^/]*\\.js`).test(u))).join(), want = small && path === '/services/automation' ? 'zyren' : !WITH.includes(path) ? '' : path.endsWith('/ayam') ? 'ayam' : path.endsWith('/zyren') ? 'zyren' : 'ayam,zyren';
   say('models', cast === want, `${name} loaded ${cast || 'nobody'} instead of ${want || 'nobody'}`);
   say('console', !loud.length, `${name}: ${loud.slice(0, 3).join(' | ')}`);
   await context.close();

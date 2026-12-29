@@ -1,3 +1,16 @@
+# The website on a phone, 30 December 2026 (tag `before-mobile`)
+
+What was wrong on every page is in [mobile.md](mobile.md). Bugs that were found on the way:
+
+| Seen | Cause | Repair |
+|---|---|---|
+| **Laptop and phone: "It tells you, and then it is your turn" stopped for a third of a second** | At the first step of the scroll two curves were measured with up to 900 questions to the browser each. Then the marker moved by `left`, so the page was laid out again while it scrolled | The points are calculated from the drawing itself, once. The marker moves by `transform` |
+| Phones: two pictures of the same motor on Ayam's page, and only one was drawn | The laptop never shows both together | The second place has a motor of its own |
+| Phones: rows of the Blog list came in from outside the window | They travel by 62 percent of their width, made for a wide screen | 5 percent on a phone |
+| Phones: Escape closed the list inside the menu, but not the menu | One rule for both sizes | On a phone it closes the menu |
+| Footer on pages with switches in their lists: a line lay around "Reduce motion" | Two things had the same class name | The footer takes the line away |
+| Reduced motion on phones: the opened motor on Ayam's page was a small closed one | There was no still picture of the upright motor | There is one now (`npm run stills -- apart`) |
+
 # Before publishing, 29 December 2026
 
 Every page was opened the way a visitor does, in the engines of Chrome, Firefox and Safari, in the folder GitHub Pages uses (`qa/health.mjs`).

@@ -192,8 +192,10 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
     /* Words, then somebody in a place of their own, then the picture. */
     .work, .work--twin { min-height: 0; padding-block: var(--space-section); grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
     .work .words { order: -1; }
-    .pair { gap: var(--s2); }
-    .pair > :global(.mark) { height: clamp(11rem, 26svh, 16rem); }
+    /* The motor, its twin and Zyren belong together, close enough that the next words are there before the last ones are gone. */
+    .pair { gap: 0; }
+    .pair > :global(.mark) { height: clamp(9rem, 19svh, 14rem); }
+    .work--twin { gap: var(--s3); padding-bottom: var(--s4); }
     .work--twin > :global(.figure) { order: 2; }
     .needs { gap: var(--s4); }
     .needs a { grid-template-columns: minmax(0, 1fr); padding: 1.25rem 0; }

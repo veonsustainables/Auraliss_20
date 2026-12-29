@@ -6,7 +6,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { moments } from '../src/data/moments.ts';
 
-const FILES = { home: 'index.html', products: 'products/index.html', ayam: 'products/ayam/index.html', zyren: 'products/zyren/index.html', agents: 'agents/index.html' }, NAMES = { home: 'Home', products: 'Products', ayam: 'Ayam', zyren: 'Zyren', agents: 'Agents' };
+const FILES = { home: 'index.html', products: 'products/index.html', ayam: 'products/ayam/index.html', zyren: 'products/zyren/index.html', agents: 'agents/index.html', automation: 'services/automation/index.html' }, NAMES = { home: 'Home', products: 'Products', ayam: 'Ayam', zyren: 'Zyren', agents: 'Agents', automation: 'Automation as a Service, on phones' };
 const WEAR = { none: 'as he is, without the hat', hat: 'hard hat', scientist: 'lab coat and glasses', sunglasses: 'sunglasses' }, wrong = [], rows = [];
 const html = (file) => readFileSync(`dist/${file}`, 'utf8'), acts = (file) => [...html(file).matchAll(/data-act="([^"]*)"/g)].map((m) => m[1]), cast = (file) => [...html(file).matchAll(/data-actor="(ayam|zyren)"/g)].map((m) => m[1]);
 

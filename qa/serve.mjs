@@ -23,3 +23,18 @@ export async function serve(folder) {
 export function pagesOf(folder) {
   return readdirSync(folder, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('index.html') && readFileSync(join(folder, f), 'utf8').includes('data-page=')).map((f) => '/' + f.replace(/\/?index\.html$/, '')).sort();
 }
+
+/** Phones load Ayam and Zyren only when they come near. This goes down the page once, waits until everybody who has a place is there, and goes back to the top. */
+export async function wake(page) {
+  await page.waitForFunction(() => window.__stage?.()?.actors && !document.documentElement.classList.contains('loading'), null, { timeout: 40000 });
+  if (!(await page.evaluate(() => matchMedia('(max-width: 63.99rem)').matches))) return;
+  await page.evaluate(async () => {
+    const at = scrollY;
+    for (const m of document.querySelectorAll('[data-actor="ayam"], [data-actor="zyren"]')) {
+      if (!m.getClientRects().length) continue;
+      scrollTo({ top: m.getBoundingClientRect().top + scrollY - innerHeight * 0.4, behavior: 'instant' });
+      for (let i = 0; i < 400 && !window.__stage().actors.has(m.dataset.actor); i++) await new Promise((d) => setTimeout(d, 50));
+    }
+    scrollTo({ top: at, behavior: 'instant' });
+  });
+}

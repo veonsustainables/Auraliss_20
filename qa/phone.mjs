@@ -72,7 +72,10 @@ async function visit({ path, size }) {
     const to = Math.min(y, tall - height);
     await page.evaluate((v) => scrollTo({ top: v, behavior: 'instant' }), to);
     await page.waitForTimeout(140);
-    const now = await page.evaluate(look), room = await page.evaluate(() => ({ inner: innerWidth, view: visualViewport.width, scale: visualViewport.scale, all: document.documentElement.scrollWidth, x: scrollX, tops: Object.fromEntries([...document.querySelectorAll('[data-qa-stick]')].map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.qaStick, r.bottom > 80 && r.top < innerHeight ? r.top : null]; })), y: scrollY }));
+    let now = await page.evaluate(look);
+    // Something may be on its way in, or be turning over. What is wrong is still wrong a moment later.
+    if (now.small.length || now.blank) { await page.waitForTimeout(700); const later = await page.evaluate(look); now = { ...now, small: later.small, blank: later.blank }; }
+    const room = await page.evaluate(() => ({ inner: innerWidth, view: visualViewport.width, scale: visualViewport.scale, all: document.documentElement.scrollWidth, x: scrollX, tops: Object.fromEntries([...document.querySelectorAll('[data-qa-stick]')].map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.qaStick, r.bottom > 80 && r.top < innerHeight ? r.top : null]; })), y: scrollY }));
     now.small.forEach((t) => small.add(t)); now.wide.forEach((t) => wide.add(t));
     if (now.blank) blank.push(Math.round(to));
     worst = Math.max(worst, room.inner, room.all, room.view * room.scale);

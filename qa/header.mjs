@@ -4,7 +4,7 @@
  *
  *   npm run build && node qa/header.mjs              mouse and keyboard, 1440 x 900
  *   node qa/header.mjs dist touch                    a tablet, 1180 x 820
- *   node qa/header.mjs dist phone                    a phone, 390 x 844
+ * The menu of a phone has its own test: qa/menu.mjs
  * Names after that limit the pages: node qa/header.mjs dist touch blog/ agents
  */
 import { createRequire } from 'node:module';
@@ -12,7 +12,7 @@ import { join, resolve } from 'node:path';
 import { pagesOf, serve } from './serve.mjs';
 
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ? join(resolve(process.env.PLAYWRIGHT_FROM), 'x.js') : import.meta.url)('playwright');
-const [, , root = 'dist', kind = 'mouse', ...only] = process.argv, [width, height] = { mouse: [1440, 900], touch: [1180, 820], phone: [390, 844] }[kind], NEED = { Services: 3, Products: 6 };
+const [, , root = 'dist', kind = 'mouse', ...only] = process.argv, [width, height] = { mouse: [1440, 900], touch: [1180, 820] }[kind], NEED = { Services: 3, Products: 6 };
 const server = await serve(root), browser = await chromium.launch({ args: ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] });
 const queue = pagesOf(root).filter((p) => !only.length || only.some((o) => p.includes(o))), pages = queue.length, failed = [];
 let checks = 0;
@@ -42,17 +42,6 @@ async function check(page, path) {
   }
   for (const [name, k] of [['top', 0], ['middle', 0.5], ['bottom', 1]]) {
     await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), most * k);
-    if (kind === 'phone') {
-      await page.tap('[data-menu-button]');
-      for (const label of Object.keys(NEED)) {
-        // The menu is longer than a phone, so each list is brought into view first.
-        await page.evaluate((label) => [...document.querySelectorAll('[data-header] .item')].find((i) => i.querySelector('.link').textContent.trim() === label).querySelector('.submenu').scrollIntoView({ block: 'center' }), label);
-        say(await until(page, label, NEED[label]), `${path} ${name}: ${label} in the menu, ${await links(page, label)} of ${NEED[label]}`);
-      }
-      await page.tap('[data-menu-button]');
-      await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-nav]')).visibility === 'hidden');
-      continue;
-    }
     for (const label of Object.keys(NEED)) {
       const at = await place(page, label), open = async (how) => say(await until(page, label, NEED[label]), `${path} ${name}: ${label} by ${how}, ${await links(page, label)} of ${NEED[label]}`), shut = async (how) => say(await until(page, label, 0), `${path} ${name}: ${label} does not close ${how}`);
       if (kind === 'touch') {
@@ -82,7 +71,7 @@ async function check(page, path) {
     }
   }
 }
-const context = { viewport: { width, height }, isMobile: kind === 'phone', hasTouch: kind !== 'mouse' };
+const context = { viewport: { width, height }, hasTouch: kind !== 'mouse' };
 await Promise.all(Array.from({ length: 4 }, async () => {
   const c = await browser.newContext(context), page = await c.newPage();
   await page.addInitScript(() => localStorage.setItem('auraliss-sound', 'off'));

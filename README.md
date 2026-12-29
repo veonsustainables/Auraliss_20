@@ -136,7 +136,10 @@ The tests look at the built site in Chrome, so run `npm run build` first. They n
 | `node qa/overlaps.mjs` | Every page: no words on words, nothing cut off, at 1920x950, 1536x730, 1366x650, 1024x768 and 390x844 |
 | `node qa/travel.mjs` | Ayam and Zyren: they scroll with their text, no jump and no frame without them, the right action after a fling, nothing flips between two blocks, at rest within half a second, never over words, never without words. One part, page and size: `node qa/travel.mjs dist fling zyren 1366x650` |
 | `node qa/live.mjs` | Small motion without scrolling, eyes on the mouse and on a finger, who is on which page and first screen, a changed window, a reload further down. One part: `node qa/live.mjs dist eyes` |
-| `node qa/header.mjs` | The header and both menus on every page, at the top, middle and bottom. Also `dist touch` and `dist phone` |
+| `node qa/header.mjs` | The header and both menus on every page, at the top, middle and bottom. Also `dist touch` |
+| `node qa/phone.mjs` | Every page as a phone shows it, at six sizes from 360x740 to a tablet and a phone held sideways: as wide as the screen, nothing under 12 px, everything to tap at least 44 px, nothing holds the page still, no empty screen, no errors. Safari's engine: `--engine webkit` |
+| `node qa/menu.mjs` | The menu of a phone on every page, with a finger: it fills the screen, Products and Services show all six and all three, and it closes after a choice |
+| `node qa/smooth.mjs dist` | How smoothly one section scrolls with a slowed processor, and what costs the time. Run it alone |
 | `node qa/products.mjs` | All six products stay visible, also when scripts fail |
 | `node qa/pages.mjs` | Every page: console, links, width, no words on words, no picture held for longer than a screen, characters loaded only where they appear |
 | `node qa/visit.mjs` | Clicking from page to page without a reload, and changing the window: the characters stand as after a fresh load, and the menus open |
@@ -146,8 +149,11 @@ The tests look at the built site in Chrome, so run `npm run build` first. They n
 
 `node qa/shoot.mjs after dist` photographs every page of the built site, and `node qa/compare.mjs before after` lists every difference in text, place, size, font and colour from the frozen version. Both explain themselves at the top of the file. [docs/v2.2-differences.md](docs/v2.2-differences.md) is the list for this version. [docs/motion-inventory.md](docs/motion-inventory.md) lists the sequences that exist.
 
+`node qa/shots.mjs laptop-after dist` makes comparable pictures at laptop sizes, every window height, and `node qa/same.mjs laptop-before laptop-after` compares them pixel by pixel. That shows whether a change for phones has touched the laptop version.
+
 ## How it works
 
 - **Stage** (`src/stage/`): one Three.js canvas behind every page. It is kept when the page changes, so the background never restarts. `atmosphere.ts` paints the air, `picture.ts` puts each frame together, `actor.ts` places characters and machines. A page loads only what it shows.
 - **Motion** (`src/motion/`): `scenes.ts` runs the steps of a scene, `reveal.ts` brings in text, `sequences/` holds the scroll sequences, `pages/` holds what only one page does. The page always scrolls at its normal speed, and nothing waits for a character.
+- **Phones** (below 1024 px): the same pages and components with a layout of their own, in `@media (max-width: 63.99rem)` and behind `onPhone()`. Large drawings have a second, standing version in the same component. [docs/mobile.md](docs/mobile.md) says what is different and why.
 - **Without motion**: visitors who prefer reduced motion, or who use the switch in the footer, get still pictures and the same content. The same applies without WebGL.

@@ -15,10 +15,10 @@
  */
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
-import { serve } from './serve.mjs';
+import { serve, wake } from './serve.mjs';
 
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ? join(resolve(process.env.PLAYWRIGHT_FROM), 'x.js') : import.meta.url)('playwright');
-const PAGES = { home: '/', products: '/products', ayam: '/products/ayam', zyren: '/products/zyren', agents: '/agents' }, args = process.argv.slice(2), root = args.find((a) => /dist/.test(a)) ?? 'dist', verbose = args.includes('--all');
+const PAGES = { home: '/', products: '/products', ayam: '/products/ayam', zyren: '/products/zyren', agents: '/agents', automation: '/services/automation' }, args = process.argv.slice(2), root = args.find((a) => /dist/.test(a)) ?? 'dist', verbose = args.includes('--all');
 const server = await serve(root), browser = await chromium.launch({ args: ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] });
 const total = {}, failed = [], best = {};
 const say = (kind, ok, text) => { (total[kind] ??= [0, 0])[ok ? 0 : 1]++; if (!ok) failed.push(`${kind}: ${text}`); };
@@ -91,6 +91,7 @@ async function open(name, W, H) {
   page.on('console', (m) => ['error', 'warning'].includes(m.type()) && say('console', false, `${label}: ${m.text().slice(0, 160)}`));
   page.on('pageerror', (e) => say('console', false, `${label}: ${e.message.slice(0, 160)}`));
   await page.goto(`${server.url}${PAGES[name]}?stage`);
+  await wake(page);
   await page.waitForFunction(() => window.__stage?.()?.actors && !document.documentElement.classList.contains('loading') && [...document.querySelectorAll('[data-actor="ayam"], [data-actor="zyren"]')].every((m) => window.__stage().actors.has(m.dataset.actor)), null, { timeout: 40000 });
   await page.waitForTimeout(700);
   await page.evaluate(tools);
@@ -192,6 +193,8 @@ const PARTS = {
     const { page, label, close } = await open(name, W, H), stops = await page.evaluate(() => stops());
     for (const s of stops) {
       if (W < 600) { await page.evaluate((y) => go(y - 140), s.y); await page.waitForTimeout(350);
+        // On a phone the points of Zyren's walk come to her. How far they come is the way she has to go.
+        await page.evaluate(() => { const w = document.querySelector('.world'); window.floor = w && w.getClientRects().length ? () => w.firstElementChild.getBoundingClientRect().left : () => 0; window.floorAt = floor(); });
         // A finger that moves the page by 140 pixels in a quarter of a second and then stops.
         await page.evaluate(async (y) => { const t = performance.now(); for (let k = 0; k < 1; ) { await new Promise((d) => requestAnimationFrame(d)); k = Math.min(1, (performance.now() - t) / 250); go(y - 140 * (1 - k) ** 2); } }, s.y); }
       else { await page.evaluate((y) => go(Math.max(0, y - 420)), s.y); await page.waitForTimeout(350); for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 105); await page.waitForTimeout(40); } }
@@ -201,7 +204,7 @@ const PARTS = {
         const end = list.at(-1)[1], start = list[0][1], wide = Math.max(...end.map((v, i) => Math.abs(v - start[i]))); let last = 0;
         // Ayam's ripple has a clock of its own, which is not a movement (channel 9). Neither is how much Zyren stands (channel 11): her feet show it, and they count.
         // Settled: nothing is more than two hundredths (of a metre, or of a radian) from where it ends.
-        for (const [when, v] of list) if (v.some((x, i) => Math.abs(x - end[i]) > 0.02)) last = when; return { last, wide, way: Math.max(Math.abs(end[0] - start[0]), Math.abs(end[1] - start[1])) };
+        for (const [when, v] of list) if (v.some((x, i) => Math.abs(x - end[i]) > 0.02)) last = when; return { last, wide, way: Math.max(Math.abs(end[0] - start[0]), Math.abs(end[1] - start[1]), window.floor ? Math.abs(floor() - floorAt) / a.scale : 0) };
       }, s), walks = ms.way > 0.1;
       most(`settle: longest time until everything stands still${walks ? ' when there was still a way to go' : ''}, ms`, ms.last, `${label} ${s.who} "${s.does}"`);
       // Half a second. Who still has a way to go when the scroll stops needs the time for the way as well, at a walking pace.
@@ -224,7 +227,7 @@ const PARTS = {
 };
 
 const parts = args.filter((o) => PARTS[o]), names = args.filter((o) => PAGES[o]), sizes = args.filter((o) => /^\d+x\d+$/.test(o)).map((o) => o.split('x').map(Number));
-const jobs = (parts.length ? parts : Object.keys(PARTS)).flatMap((part) => (names.length ? names : Object.keys(PAGES)).flatMap((name) => (sizes.length ? sizes : [[1440, 900], [390, 844]]).map(([w, h]) => ({ part, name, w, h }))));
+const jobs = (parts.length ? parts : Object.keys(PARTS)).flatMap((part) => (names.length ? names : Object.keys(PAGES)).flatMap((name) => (sizes.length ? sizes : [[1440, 900], [390, 844]]).map(([w, h]) => ({ part, name, w, h })))).filter((j) => j.name !== 'automation' || j.w < 1024); // Zyren is on that page on phones only.
 await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) { const { part, name, w, h } = jobs.shift(); await PARTS[part](name, w, h).catch((e) => { say(part, false, `${name} ${w}x${h}: ${e.message.slice(0, 300)}`); }); } }));
 await browser.close(); server.close();
 total.console ??= [1, 0];

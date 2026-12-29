@@ -17,6 +17,7 @@ const shots = {
   zyren: { moment: { does: '', keys: [{ at: 0, yaw: -12, pose: 'cross', face: 'smirk' }] }, box: [600, 1000] },
   ayam: { moment: { does: '', outfit: 'hat', keys: [{ at: 0, yaw: -16, face: 'happy' }] }, box: [900, 1000] },
   motor: { ask: { yaw: -28 }, box: [1300, 760] },
+  apart: { actor: 'motor', ask: { yaw: -72, apart: 0.9, upright: 1 }, box: [280, 1180] },
   twin: { ask: { yaw: -28, scan: 1, split: 0 }, box: [1300, 760] },
   nimolink: { actor: 'motor', ask: { yaw: -28, clamp: 1, tilt: 1 }, box: [1300, 760] },
   goods: { ask: { yaw: -4 }, box: [1560, 620] },

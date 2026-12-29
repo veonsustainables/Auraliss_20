@@ -16,15 +16,15 @@
  */
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
-import { serve } from './serve.mjs';
+import { serve, wake } from './serve.mjs';
 
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ? join(resolve(process.env.PLAYWRIGHT_FROM), 'x.js') : import.meta.url)('playwright');
-const PAGES = { home: '/', products: '/products', ayam: '/products/ayam', zyren: '/products/zyren', agents: '/agents' }, [, , root = 'dist', ...only] = process.argv;
+const PAGES = { home: '/', products: '/products', ayam: '/products/ayam', zyren: '/products/zyren', agents: '/agents', automation: '/services/automation' }, [, , root = 'dist', ...only] = process.argv;
 const server = await serve(root), browser = await chromium.launch({ args: ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] });
 const total = {}, failed = [], notes = [];
 const say = (kind, ok, text) => { (total[kind] ??= [0, 0])[ok ? 0 : 1]++; if (!ok) failed.push(`${kind}: ${text}`); };
 
-const ready = (p) => p.waitForFunction(() => window.__stage?.()?.actors && !document.documentElement.classList.contains('loading') && [...document.querySelectorAll('[data-actor="ayam"], [data-actor="zyren"]')].every((m) => window.__stage().actors.has(m.dataset.actor)), null, { timeout: 40000 });
+const ready = async (p) => { await wake(p); await p.waitForFunction(() => window.__stage?.()?.actors && !document.documentElement.classList.contains('loading') && [...document.querySelectorAll('[data-actor="ayam"], [data-actor="zyren"]')].every((m) => window.__stage().actors.has(m.dataset.actor)), null, { timeout: 40000 }); };
 async function open(path, w = 1440, h = 900) {
   const small = w < 600, context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: small, hasTouch: small, deviceScaleFactor: 1 }), page = await context.newPage(), name = `${path} ${w}`, loaded = [];
   await page.addInitScript(() => localStorage.setItem('auraliss-sound', 'off'));
@@ -154,7 +154,7 @@ const PARTS = {
     await direct.close();
     // From a page where both of them have just been, through the menu.
     const { page, close } = await open('/products', w, h);
-    await page.evaluate(async () => { const all = stops(), m = all.find((x) => all.some((o) => o.who !== x.who && Math.abs(o.y - x.y) < 4)); await go(m.y); await new Promise((d) => setTimeout(d, 500)); window.stayed = true; });
+    await page.evaluate(async () => { const all = stops(), m = all.find((x) => all.some((o) => o.who !== x.who && Math.abs(o.y - x.y) < 4)) ?? all.at(-1); await go(m.y); await new Promise((d) => setTimeout(d, 500)); window.stayed = true; });
     await page.evaluate((path) => [...document.querySelectorAll('[data-header] a[href]')].find((a) => new URL(a.href).pathname.replace(/\/$/, '') === path).click(), PAGES[name]);
     // From the first frame that is drawn for the new page. The page can be changed right after a frame is drawn, when the characters have already gone dark with the old one.
     const flash = await page.evaluate(async ({ path, other, name }) => { const t = performance.now(), wire = new MessageChannel(); let bad = 0, mine = 0, drawn = 0; while (performance.now() - t < 2600) { let there = false; const is = () => location.pathname.replace(/\/$/, '') === path && !document.querySelector(`[data-actor="${other}"]`); await new Promise((d) => { wire.port1.onmessage = d; requestAnimationFrame(() => { there = is(); wire.port2.postMessage(0); }); }); if (!there) continue; if (!drawn++) continue; if (location.pathname.replace(/\/$/, '') !== path || document.querySelector(`[data-actor="${other}"]`)) continue; const a = window.__stage()?.actors; if (a?.get(other)?.visible) bad++; if (a?.get(name)?.visible) mine ||= performance.now() - t; } return { bad, mine: Math.round(mine), stayed: window.stayed, y: scrollY }; }, { path: PAGES[name], other, name });
@@ -195,8 +195,9 @@ const PARTS = {
   },
 };
 
+const at = only.find((o) => /^\d+x\d+$/.test(o))?.split('x').map(Number);
 const parts = only.filter((o) => PARTS[o]).length ? only.filter((o) => PARTS[o]) : Object.keys(PARTS), names = only.filter((o) => PAGES[o]).length ? only.filter((o) => PAGES[o]) : Object.keys(PAGES);
-const jobs = parts.flatMap((part) => names.flatMap((name) => [[1440, 900], [390, 844]].map(([w, h]) => ({ part, name, w, h }))));
+const jobs = parts.flatMap((part) => names.flatMap((name) => (at ? [at] : [[1440, 900], [390, 844]]).map(([w, h]) => ({ part, name, w, h })))).filter((j) => j.name !== 'automation' || j.w < 1024); // Zyren is on that page on phones only.
 await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) { const { part, name, w, h } = jobs.shift(); await PARTS[part](name, w, h).catch((e) => failed.push(`${part} ${name} ${w}: ${e.message.slice(0, 300)}`)); } }));
 await browser.close();
 server.close();

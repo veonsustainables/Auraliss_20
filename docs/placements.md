@@ -8,6 +8,8 @@ When the next block has a place of its own, Zyren walks there and Ayam bounces. 
 
 45 actions beside 34 blocks of text. The last two columns say where the character stands: on a desktop beside the words, on a phone above or below them.
 
+Since 30 December 2026 phones have one more: Zyren on Automation as a Service, in "It tells you, and then it is your turn", between the alert and the three choices. The brief for phones names her there. On a laptop she is not on that page.
+
 | Page | Words | Who | What he or she does | Desktop | Phone |
 |---|---|---|---|---|---|
 | Home | We are a technology company for people who run machines. We … | Zyren | Uncrosses her arms and opens her hand to the words | right | middle |

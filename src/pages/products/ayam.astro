@@ -37,7 +37,7 @@ import { ayam } from '../../data/products';
     <div class="head"><h2 class="title" data-reveal>{ayam.openTitle}</h2><p class="lead" data-rise>{ayam.openText}</p></div>
     <div class="apart">
       <Mark actor="motor" class="machine only-wide" ask={{ yaw: -30, speed: 0.35 }} describe />
-      <Mark actor="motor" class="machine only-phone" ask={{ yaw: -72, apart: 0.9, speed: 0.35, upright: 1 }} describe />
+      <Mark actor="motor" class="machine only-phone" still="apart" ask={{ yaw: -72, apart: 0.9, speed: 0.35, upright: 1 }} describe />
       <ul class="parts" data-parts data-rise="children">
         {ayam.parts.map((p) => <li><button type="button" data-part={p.part} aria-pressed="false"><b>{p.name}</b><span>{p.text}</span></button></li>)}
       </ul>

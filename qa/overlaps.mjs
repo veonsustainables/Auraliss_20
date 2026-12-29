@@ -16,7 +16,7 @@ import { pagesOf, serve } from './serve.mjs';
 
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ? join(resolve(process.env.PLAYWRIGHT_FROM), 'x.js') : import.meta.url)('playwright');
 const args = process.argv.slice(2), isSize = (a) => /^\d+x\d+$/.test(a), root = args.find((a) => /dist/.test(a)) ?? 'dist', sizes = args.filter(isSize), only = args.filter((a) => !isSize(a) && a !== root);
-const SIZES = ['1920x950', '1536x730', '1366x650', '1024x768', '390x844'], server = await serve(root), browser = await chromium.launch({ args: ['--disable-3d-apis'] });
+const SIZES = ['1920x950', '1536x730', '1366x650', '1024x768', '768x1024', '844x390', '360x740', '390x844'], server = await serve(root), browser = await chromium.launch({ args: ['--disable-3d-apis'] });
 const jobs = pagesOf(root).filter((p) => !only.length || only.some((o) => (o === 'home' ? p === '/' : p.endsWith(`/${o}`)))).flatMap((path) => (sizes.length ? sizes : SIZES).map((size) => ({ path, size }))), pages = jobs.length, total = { words: [0, 0], cut: [0, 0], width: [0, 0], console: [0, 0] }, failed = [];
 const say = (kind, ok, text) => { total[kind][ok ? 0 : 1]++; if (!ok) failed.push(`${kind}: ${text}`); };
 

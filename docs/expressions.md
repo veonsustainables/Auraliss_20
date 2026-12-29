@@ -4,6 +4,12 @@ Written by `npm run cast` from [src/data/moments.ts](../src/data/moments.ts). Ch
 
 Ayam wears his hard hat in **21 of his 23 actions (91 %)**. Without it: Home, "showcase" (sunglasses); Ayam, "tree" (lab coat and glasses).
 
+## Automation as a Service, on phones: 1 blocks of text
+
+| Block | Who | What they do | Face | Wears |
+|---|---|---|---|---|
+| alert | Zyren | Opens her hand to the three choices | focused, then pleased, then proud | overcoat |
+
 ## Home: 4 blocks of text
 
 | Block | Who | What they do | Face | Wears |
