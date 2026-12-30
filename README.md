@@ -11,7 +11,7 @@ Open the address shown in the terminal. `npm run build` checks the code and buil
 
 ## Publish on GitHub Pages
 
-`.github/workflows/pages.yml` builds the site on every push to `main` of a GitHub repository and puts it on the branch `gh-pages`, which GitHub Pages shows. The address is then `https://<owner>.github.io/<repository>/`. This version is in `veonsustainables/Auraliss_19`, at https://veonsustainables.github.io/Auraliss_19/. The versions before it are in `Auraliss_17` and `Auraliss_18`.
+`.github/workflows/pages.yml` builds the site on every push to `main` of a GitHub repository and puts it on the branch `gh-pages`, which GitHub Pages shows. The address is then `https://<owner>.github.io/<repository>/`. This version is in `veonsustainables/Auraliss_20`, at https://veonsustainables.github.io/Auraliss_20/. The versions before it are in `Auraliss_17`, `Auraliss_18` and `Auraliss_19`.
 
 One-time setup, if GitHub has not switched Pages on by itself: in the repository, open **Settings → Pages**, choose **Source: Deploy from a branch**, then the branch **gh-pages** and the folder **/ (root)**.
 

@@ -2,7 +2,9 @@
 
 ## The website on a phone, 30 December 2026
 
-On the branch `mobile`, from the tag `before-mobile`. Not published yet. Everything about it is in [mobile.md](mobile.md).
+On the branch `mobile`, from the tag `before-mobile`. Everything about it is in [mobile.md](mobile.md).
+
+**Published on 30 December 2026** in `veonsustainables/Auraliss_20`, at https://veonsustainables.github.io/Auraliss_20/, when the user asked for it. The pictures in `references/`, the comparison pictures in `qa/` and the brief documents stay on this computer.
 
 | Step | State |
 |---|---|
